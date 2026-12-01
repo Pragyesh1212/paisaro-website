@@ -1,0 +1,49 @@
+import { MotionConfig } from 'motion/react';
+import { Navbar } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
+import { Hero } from './sections/Hero';
+import { Problem } from './sections/Problem';
+import { Features } from './sections/Features';
+import { SafeToSpend } from './sections/SafeToSpend';
+import { ProductShowcase } from './sections/ProductShowcase';
+import { HowItWorks } from './sections/HowItWorks';
+import { PaisaroAI } from './sections/PaisaroAI';
+import { Privacy } from './sections/Privacy';
+import { BuiltForIndia } from './sections/BuiltForIndia';
+import { FutureVision } from './sections/FutureVision';
+import { FAQ } from './sections/FAQ';
+import { EarlyAccess } from './sections/EarlyAccess';
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F6F8F4] text-[#101C16]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-[#103E30] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
+        >
+          Skip to main content
+        </a>
+
+        <Navbar />
+
+        <main id="main-content">
+          <Hero />
+          <Problem />
+          <Features />
+          <SafeToSpend />
+          <ProductShowcase />
+          <HowItWorks />
+          <PaisaroAI />
+          <Privacy />
+          <BuiltForIndia />
+          <FutureVision />
+          <FAQ />
+          <EarlyAccess />
+        </main>
+
+        <Footer />
+      </div>
+    </MotionConfig>
+  );
+}

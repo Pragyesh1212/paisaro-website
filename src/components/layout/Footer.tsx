@@ -1,0 +1,162 @@
+import React from 'react';
+import { PaisaroLogo } from '../common/PaisaroLogo';
+
+export const Footer: React.FC = () => {
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <footer className="bg-[#0B2D23] text-white border-t border-white/12">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          {/* Brand column */}
+          <div className="lg:col-span-5 space-y-5">
+            <a
+              href="#top"
+              aria-label="Back to top"
+              className="inline-block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8F47C]"
+            >
+              <PaisaroLogo variant="light" size="md" />
+            </a>
+            <div className="space-y-1.5">
+              <p className="font-display text-xl font-bold tracking-tight text-[#B8F47C]">
+                Har paise ka hisaab.
+              </p>
+              <p className="text-sm font-medium text-white">Manage money. Live better.</p>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-[#E4EFEA]">
+              Paisaro (<span className="font-hindi">पैसारो</span>) is an upcoming India-first
+              personal money management application built to bring everyday financial clarity to
+              salaried professionals, students, freelancers, and households.
+            </p>
+            <p className="text-xs leading-relaxed text-[#CDE0D7] max-w-sm pt-1">
+              Paisaro is not a bank, payment gateway, lending platform, stock broker, or investment
+              advisory service.
+            </p>
+          </div>
+
+          {/* Navigation columns */}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <h2 className="font-display text-sm font-bold text-white">Product</h2>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#E4EFEA]">
+                <li>
+                  <a
+                    href="#features"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    Features
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#safe-to-spend"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    Safe-to-Spend Calculator
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#product-preview"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    App Preview
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#how-it-works"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    How it works
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#paisaro-ai"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    Paisaro AI Concept
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="font-display text-sm font-bold text-white">About &amp; Trust</h2>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#E4EFEA]">
+                <li>
+                  <a
+                    href="#why-paisaro"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    Why Paisaro
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#privacy"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    Privacy Principles
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#built-for-india"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    Built for India
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#vision"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    Future Vision
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#faq"
+                    className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    FAQ
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <h2 className="font-display text-sm font-bold text-white">Pre-Launch Status</h2>
+              <div className="mt-4 space-y-3.5 text-sm text-[#E4EFEA]">
+                <p className="leading-relaxed">
+                  Currently in pre-launch development with Android planned as the initial platform.
+                </p>
+                <p className="text-xs leading-relaxed text-[#CDE0D7]">
+                  Official support channels and social profiles will be announced ahead of public
+                  release.
+                </p>
+                <a
+                  href="#early-access"
+                  className="inline-flex items-center py-1 text-xs font-semibold text-[#B8F47C] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                >
+                  Open early access demo →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-14 pt-8 border-t border-white/12 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-[#CDE0D7]">
+          <p>© {currentYear} Paisaro. All rights reserved.</p>
+          <p>
+            Paisaro is an upcoming personal money management application. Product previews are
+            illustrative.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+};

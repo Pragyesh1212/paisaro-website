@@ -1,0 +1,8 @@
+{
+  "name": "Paisaro",
+  "description": "Paisaro — Make every paisa count. An upcoming India-first intelligent personal money management application designed for everyday clarity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

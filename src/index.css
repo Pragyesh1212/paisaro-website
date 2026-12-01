@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #103E30;
+  --color-forest-deep: #0B2D23;
+  --color-forest-soft: #17513F;
+  --color-lime-accent: #B8F47C;
+  --color-emerald-brand: #278674;
+  --color-emerald-text: #1B6B5C;
+  --color-canvas: #F6F8F4;
+  --color-surface: #FFFFFF;
+  --color-ink: #101C16;
+  --color-muted: #4A5A51;
+  --color-muted-soft: #56665D;
+  --color-hairline: #DCE4DC;
+
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Manrope", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.75rem;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hindi {
+  font-family: var(--font-hindi);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fluid editorial display scale tuned from 320px to 1920px */
+.paisaro-hero-title {
+  font-size: clamp(2.45rem, 4.8vw, 4.65rem);
+  line-height: 1.06;
+  letter-spacing: -0.038em;
+}
+
+.paisaro-section-title {
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.034em;
+}
+
+/* Realistic smartphone subtle diagonal glass sheen */
+.phone-screen-reflection {
+  background: linear-gradient(
+    126deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.04) 24%,
+    rgba(255, 255, 255, 0) 45%
+  );
+}
+
+/* Accessible custom range slider with dynamic filled track */
+input[type="range"].paisaro-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #103E30 0%,
+    #278674 var(--slider-pct, 40%),
+    #DCE4DC var(--slider-pct, 40%),
+    #DCE4DC 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].paisaro-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #103E30;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 7px rgba(16, 28, 22, 0.28), 0 0 0 1px rgba(16, 62, 48, 0.16);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+input[type="range"].paisaro-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: #17513F;
+}
+
+input[type="range"].paisaro-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #1B6B5C;
+  outline-offset: 2px;
+}
+
+input[type="range"].paisaro-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #103E30;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 7px rgba(16, 28, 22, 0.28), 0 0 0 1px rgba(16, 62, 48, 0.16);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
