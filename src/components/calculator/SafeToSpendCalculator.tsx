@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CalendarCheck2, Coffee, RotateCcw } from 'lucide-react';
-import { calculateSafeToSpend, formatINR } from '../../utils/currency';
-import { AnimatedINR } from '../common/AnimatedNumber';
+import {
+  calculateSafeToSpend,
+  formatPreciseINR,
+} from '../../utils/currency';
 
 interface Preset {
   label: string;
@@ -76,60 +78,74 @@ const ControlField: React.FC<ControlFieldProps> = ({
     setNotice(null);
   }, [resetVersion]);
 
-  const handleNumericChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    setDraft(raw);
 
-    const trimmed = raw.trim();
-    if (trimmed === '') {
-      setNotice(null);
-      onChange(0);
-      return;
-    }
+const handleNumericChange = (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  const raw = e.target.value;
+  setDraft(raw);
 
-    if (allowNegative && trimmed === '-') {
-      setNotice(null);
-      onChange(0);
-      return;
-    }
+  const trimmed = raw.trim();
 
-    const parsed = Number(trimmed);
-    if (!Number.isFinite(parsed)) {
-      setNotice('Please enter a valid number.');
-      return;
-    }
+  if (trimmed === '' || trimmed === '-') {
+    setNotice(
+      'Enter a complete value. The last valid amount is retained.'
+    );
+    return;
+  }
 
-    if (!allowNegative && parsed < 0) {
-      setNotice(
-        unit === 'days'
-          ? 'Remaining days cannot be negative — adjusted to 0.'
-          : 'Commitments cannot be negative — adjusted to ₹0.'
-      );
-      onChange(0);
-      return;
-    }
+  const validPattern =
+    unit === 'days'
+      ? /^\d+$/
+      : allowNegative
+        ? /^-?\d+(?:\.\d{0,2})?$/
+        : /^\d+(?:\.\d{0,2})?$/;
 
-    if (unit === 'days' && parsed > 365) {
-      setNotice('Capped at 365 days.');
-      onChange(365);
-      return;
-    }
-
-    setNotice(null);
-
-    const clamped =
+  if (!validPattern.test(trimmed)) {
+    setNotice(
       unit === 'days'
-        ? Math.min(365, Math.max(0, Math.floor(parsed)))
-        : Math.min(
-            MAX_MONETARY_INPUT,
-            allowNegative ? Math.max(-MAX_MONETARY_INPUT, parsed) : Math.max(0, parsed)
-          );
-    onChange(clamped);
-  };
+        ? 'Enter a whole number of days between 0 and 365.'
+        : 'Enter a valid amount with up to two decimal places.'
+    );
+    return;
+  }
 
-  const handleBlur = () => {
-    setDraft(null);
-  };
+  const parsed = Number(trimmed);
+
+  if (!Number.isFinite(parsed)) {
+    setNotice('Please enter a valid number.');
+    return;
+  }
+
+  if (unit === 'days') {
+    if (parsed < 0 || parsed > 365) {
+      setNotice('Remaining days must be between 0 and 365.');
+      return;
+    }
+  } else {
+    const minimum = allowNegative
+      ? -MAX_MONETARY_INPUT
+      : 0;
+
+    if (parsed < minimum || parsed > MAX_MONETARY_INPUT) {
+      setNotice(
+        allowNegative
+          ? 'Balance must be between -₹10 crore and ₹10 crore.'
+          : 'Amount must be between ₹0 and ₹10 crore.'
+      );
+      return;
+    }
+  }
+
+  setNotice(null);
+  onChange(parsed);
+};
+
+
+const handleBlur = () => {
+  setDraft(null);
+  setNotice(null);
+};
 
   const sliderValue = Math.min(max, Math.max(min, value));
   const pct = max > min ? Math.round(((sliderValue - min) / (max - min)) * 100) : 0;
@@ -151,9 +167,9 @@ const ControlField: React.FC<ControlFieldProps> = ({
           )}
           <input
             id={id}
-            type="number"
-            inputMode="numeric"
-            min={allowNegative ? undefined : 0}
+            type="text"
+inputMode={unit === 'days' ? 'numeric' : 'decimal'}
+aria-invalid={notice !== null}
             value={draft !== null ? draft : value}
             onChange={handleNumericChange}
             onBlur={handleBlur}
@@ -168,7 +184,7 @@ const ControlField: React.FC<ControlFieldProps> = ({
 
       {notice && (
         <p id={`${id}-notice`} role="status" className="text-xs font-medium text-[#9A3412]">
-          {notice}
+          {notice} Results use the last accepted value.
         </p>
       )}
 
@@ -386,7 +402,7 @@ export const SafeToSpendCalculator: React.FC = () => {
                     className="mt-2.5 font-display text-4xl sm:text-[3.5rem] font-extrabold tracking-[-0.038em] leading-none text-[#B8F47C]"
                     aria-live="polite"
                   >
-                    <AnimatedINR value={dailyAllowanceValue} />
+                    {formatPreciseINR(dailyAllowanceValue)}
                     <span className="text-lg sm:text-xl font-semibold text-[#E4EFEA]"> / day</span>
                   </p>
                 )}
@@ -406,7 +422,7 @@ export const SafeToSpendCalculator: React.FC = () => {
                 <>
                   Your planned bills, savings, and emergency reserve exceed your entered balance by{' '}
                   <strong className="text-white tabular-nums">
-                    {formatINR(result.shortfallAmount)}
+                    {formatPreciseINR(result.shortfallAmount)}
                   </strong>
                   .{' '}
                   {result.isPaydayToday
@@ -418,27 +434,37 @@ export const SafeToSpendCalculator: React.FC = () => {
                   With 0 days remaining until income, no daily division is needed. Your total
                   available spending after all commitments is{' '}
                   <strong className="text-[#B8F47C] tabular-nums">
-                    {formatINR(result.availableSpendingAmount)}
+                    {formatPreciseINR(result.availableSpendingAmount)}
                   </strong>
                   .
                 </>
-              ) : canAffordCoffee ? (
-                <>
-                  Yes — an extra ₹220 coffee fits comfortably inside today&apos;s{' '}
-                  <strong className="text-[#B8F47C] tabular-nums">
-                    {formatINR(dailyAllowanceValue)}
-                  </strong>{' '}
-                  daily allowance while keeping every bill and savings goal protected.
-                </>
-              ) : (
-                <>
-                  Your daily allowance is{' '}
-                  <strong className="text-[#B8F47C] tabular-nums">
-                    {formatINR(dailyAllowanceValue)}
-                  </strong>
-                  . Skipping an extra ₹220 coffee today keeps upcoming bills and savings intact.
-                </>
-              )}
+
+) : canAffordCoffee ? (
+  <>
+    Based on your entered budget, a ₹220 coffee fits
+    within your estimated daily allowance of{' '}
+    <strong className="text-[#B8F47C] tabular-nums">
+      {formatPreciseINR(dailyAllowanceValue)}
+    </strong>
+    , leaving{' '}
+    <strong className="text-[#B8F47C] tabular-nums">
+      {formatPreciseINR(
+        dailyAllowanceValue - extraCoffeeCost
+      )}
+    </strong>{' '}
+    of that allowance for other spending.
+  </>
+) : (
+  <>
+    Your estimated daily allowance is{' '}
+    <strong className="text-[#B8F47C] tabular-nums">
+      {formatPreciseINR(dailyAllowanceValue)}
+    </strong>
+    . A ₹220 coffee would exceed this allowance.
+    Consider adjusting your spending plans.
+  </>
+)}
+
             </p>
 
             {/* Primary totals row */}
@@ -446,13 +472,13 @@ export const SafeToSpendCalculator: React.FC = () => {
               <div>
                 <p className="text-xs font-medium text-[#D6E6DF]">Total available spending</p>
                 <p className="mt-1 font-display text-xl sm:text-2xl font-extrabold text-white">
-                  <AnimatedINR value={result.availableSpendingAmount} />
+                 {formatPreciseINR(result.availableSpendingAmount)}
                 </p>
               </div>
               <div>
                 <p className="text-xs font-medium text-[#D6E6DF]">Total reserved money</p>
                 <p className="mt-1 font-display text-xl sm:text-2xl font-extrabold text-white">
-                  <AnimatedINR value={result.reservedTotal} />
+                  {formatPreciseINR(result.reservedTotal)}
                 </p>
               </div>
             </div>
@@ -467,11 +493,11 @@ export const SafeToSpendCalculator: React.FC = () => {
               <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-[#B91C1C]" aria-hidden="true" />
               <div className="text-sm leading-relaxed">
                 <p className="font-bold">
-                  Insufficient funds warning: {formatINR(result.shortfallAmount)} shortfall
+                  Insufficient funds warning: {formatPreciseINR(result.shortfallAmount)} shortfall
                 </p>
                 <p className="mt-0.5 text-xs text-[#7F1D1D]">
-                  Commitments exceed your entered balance. Available spending and daily
-                  safe-to-spend are safely clamped at ₹0.
+                  Your planned commitments exceed your entered balance.
+No additional spending is available under this plan.
                 </p>
               </div>
             </div>
@@ -482,7 +508,7 @@ export const SafeToSpendCalculator: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#101C16] mb-3">
               <span>Financial allocation breakdown</span>
               <span className="text-[#4A5A51] tabular-nums">
-                Balance: {formatINR(availableBalance)}
+                Balance: {formatPreciseINR(availableBalance)}
               </span>
             </div>
 
@@ -495,28 +521,28 @@ export const SafeToSpendCalculator: React.FC = () => {
                 <div
                   style={{ width: `${Math.min(100, billsPct)}%` }}
                   className="bg-[#103E30] transition-all duration-300"
-                  title={`Upcoming commitments: ${formatINR(upcomingBills)}`}
+                  title={`Upcoming commitments: ${formatPreciseINR(upcomingBills)}`}
                 />
               )}
               {savingsPct > 0 && (
                 <div
                   style={{ width: `${Math.min(100, savingsPct)}%` }}
                   className="bg-[#278674] transition-all duration-300"
-                  title={`Savings allocation: ${formatINR(savingsTarget)}`}
+                  title={`Savings allocation: ${formatPreciseINR(savingsTarget)}`}
                 />
               )}
               {reservePct > 0 && (
                 <div
                   style={{ width: `${Math.min(100, reservePct)}%` }}
                   className="bg-[#589C81] transition-all duration-300"
-                  title={`Emergency reserve: ${formatINR(emergencyReserve)}`}
+                  title={`Emergency reserve: ${formatPreciseINR(emergencyReserve)}`}
                 />
               )}
               {freePct > 0 && (
                 <div
                   style={{ width: `${Math.min(100, freePct)}%` }}
                   className="bg-[#B8F47C] transition-all duration-300"
-                  title={`Available spending: ${formatINR(result.availableSpendingAmount)}`}
+                  title={`Available spending: ${formatPreciseINR(result.availableSpendingAmount)}`}
                 />
               )}
             </div>
@@ -528,7 +554,7 @@ export const SafeToSpendCalculator: React.FC = () => {
                   Upcoming commitments
                 </span>
                 <span className="font-bold text-[#101C16] tabular-nums">
-                  {formatINR(upcomingBills)}
+                  {formatPreciseINR(upcomingBills)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -537,7 +563,7 @@ export const SafeToSpendCalculator: React.FC = () => {
                   Savings allocation
                 </span>
                 <span className="font-bold text-[#101C16] tabular-nums">
-                  {formatINR(savingsTarget)}
+                  {formatPreciseINR(savingsTarget)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -546,7 +572,7 @@ export const SafeToSpendCalculator: React.FC = () => {
                   Emergency reserve
                 </span>
                 <span className="font-bold text-[#101C16] tabular-nums">
-                  {formatINR(emergencyReserve)}
+                  {formatPreciseINR(emergencyReserve)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -558,7 +584,7 @@ export const SafeToSpendCalculator: React.FC = () => {
                   Free to spend
                 </span>
                 <span className="font-bold text-[#103E30] tabular-nums">
-                  {formatINR(result.availableSpendingAmount)}
+                  {formatPreciseINR(result.availableSpendingAmount)}
                 </span>
               </div>
             </div>

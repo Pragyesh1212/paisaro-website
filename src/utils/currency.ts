@@ -23,6 +23,27 @@ export function formatINR(amount: number): string {
   return inrFormatter.format(safeValue);
 }
 
+const preciseINRFormatter = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+/**
+ * Formats financial amounts without discarding paise.
+ * Used for actual calculator results rather than
+ * illustrative whole-rupee product previews.
+ */
+export function formatPreciseINR(amount: number): string {
+  if (!Number.isFinite(amount)) {
+    return '—';
+  }
+
+  return preciseINRFormatter.format(amount);
+}
+
+
 /**
  * Formats a plain number with Indian comma grouping (e.g., 1,25,000).
  */
@@ -58,32 +79,74 @@ export interface SafeToSpendResult {
  * - When daysUntilIncome === 0, dailySafeToSpend is null so callers display a clear payday message
  *   instead of dividing by zero or showing a misleading per-day rate.
  */
-export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult {
-  const balance = Number.isFinite(input.availableBalance) ? input.availableBalance : 0;
-  const bills = Math.max(0, Number.isFinite(input.upcomingBills) ? input.upcomingBills : 0);
-  const savings = Math.max(0, Number.isFinite(input.savingsTarget) ? input.savingsTarget : 0);
-  const reserve = Math.max(0, Number.isFinite(input.emergencyReserve) ? input.emergencyReserve : 0);
-  const days = Math.max(
-    0,
-    Math.floor(Number.isFinite(input.daysUntilIncome) ? input.daysUntilIncome : 0)
+
+const MAX_AMOUNT = 100_000_000;
+const MAX_DAYS = 365;
+
+/**
+ * Converts rupees into integer paise.
+ * Monetary values are normalized to two decimal places.
+ */
+function toPaise(amount: number, allowNegative = false): number {
+  if (!Number.isFinite(amount)) {
+    return 0;
+  }
+
+  const normalized = Math.min(
+    MAX_AMOUNT,
+    Math.max(allowNegative ? -MAX_AMOUNT : 0, amount)
   );
+
+  const sign = normalized < 0 ? -1 : 1;
+  const [rupees, paise] = Math.abs(normalized)
+    .toFixed(2)
+    .split('.');
+
+  return sign * (Number(rupees) * 100 + Number(paise));
+}
+
+/**
+ * Calculates available spending using integer-paise arithmetic.
+ *
+ * Daily allowance is rounded down to a whole rupee
+ * so that the displayed spending limit never exceeds
+ * the available budget.
+ */
+export function calculateSafeToSpend(
+  input: SafeToSpendInput
+): SafeToSpendResult {
+  const balance = toPaise(input.availableBalance, true);
+  const bills = toPaise(input.upcomingBills);
+  const savings = toPaise(input.savingsTarget);
+  const reserve = toPaise(input.emergencyReserve);
+
+  const days = Number.isFinite(input.daysUntilIncome)
+    ? Math.min(
+        MAX_DAYS,
+        Math.max(0, Math.floor(input.daysUntilIncome))
+      )
+    : 0;
 
   const reservedTotal = bills + savings + reserve;
   const remainingFunds = balance - reservedTotal;
+
   const availableSpendingAmount = Math.max(0, remainingFunds);
-  const hasShortfall = remainingFunds < 0;
   const shortfallAmount = Math.max(0, -remainingFunds);
+
+  const hasShortfall = remainingFunds < 0;
   const isPaydayToday = days === 0;
 
-  const dailySafeToSpend = isPaydayToday ? null : availableSpendingAmount / days;
+  const dailySafeToSpend = isPaydayToday
+    ? null
+    : Math.floor(availableSpendingAmount / (days * 100));
 
   return {
-    reservedTotal,
-    remainingFunds,
-    availableSpendingAmount,
+    reservedTotal: reservedTotal / 100,
+    remainingFunds: remainingFunds / 100,
+    availableSpendingAmount: availableSpendingAmount / 100,
     dailySafeToSpend,
     hasShortfall,
-    shortfallAmount,
+    shortfallAmount: shortfallAmount / 100,
     isPaydayToday,
   };
 }
