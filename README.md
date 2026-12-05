@@ -15,7 +15,13 @@ Landing page for **Paisaro** (पैसारो), an upcoming India-first intel
 - Lightweight custom SVG financial visualizations
 
 No external API keys, databases, or backend services are required to run this landing page.
+## Prerequisites
 
+- Node.js 24.x (verified development environment)
+- npm
+- Git
+
+No environment variables or external API keys are required.
 ## Local Development
 
 ```bash
