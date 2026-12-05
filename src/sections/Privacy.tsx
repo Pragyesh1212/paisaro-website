@@ -162,7 +162,7 @@ export const Privacy: React.FC = () => {
           {/* Right 6 principles in clean structured cards */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
             {PRIVACY_PRINCIPLES.map((principle, idx) => {
-              const Icon = PRINCIPLE_ICONS[idx % PRINCIPLE_ICONS.length];
+              const Icon = PRINCIPLE_ICONS[idx % PRINCIPLE_ICONS.length] ?? ShieldCheck;
               return (
                 <Reveal
                   key={principle.title}

@@ -26,14 +26,23 @@ function getTxIcon(category: HeroTransaction['category']) {
 }
 
 function buildSmoothPath(pts: { x: number; y: number }[]): string {
-  if (pts.length === 0) return '';
-  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  const firstPoint = pts[0];
+
+  if (!firstPoint) return '';
+
+  let d = `M ${firstPoint.x.toFixed(1)} ${firstPoint.y.toFixed(1)}`;
+
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i];
     const p1 = pts[i + 1];
+
+    if (!p0 || !p1) continue;
+
     const cpX = (p0.x + p1.x) / 2;
+
     d += ` C ${cpX.toFixed(1)} ${p0.y.toFixed(1)}, ${cpX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
   }
+
   return d;
 }
 
@@ -136,7 +145,6 @@ export const HeroPhoneMockup: React.FC = () => {
         <MobileDeviceFrame
           activeNav="overview"
           statusBarTheme="dark-forest"
-          size="hero"
           ariaLabel="Illustrative Paisaro mobile app dashboard preview"
         >
           {/* Forest-Green Balance Header inside the unified app shell */}

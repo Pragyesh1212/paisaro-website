@@ -20,8 +20,10 @@ export function useActiveSection(sectionIds: string[]): string {
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
 
-        if (visible.length > 0 && visible[0].target.id) {
-          setActiveId(visible[0].target.id);
+        const mostVisible = visible[0];
+
+        if (mostVisible?.target.id) {
+          setActiveId(mostVisible.target.id);
         }
       },
       {

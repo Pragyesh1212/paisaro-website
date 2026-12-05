@@ -14,7 +14,7 @@ interface Preset {
   daysUntilIncome: number;
 }
 
-const PRESETS: Preset[] = [
+const PRESETS: readonly [Preset, ...Preset[]] = [
   {
     label: 'Mid-month salaried',
     availableBalance: 48000,

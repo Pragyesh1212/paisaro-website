@@ -65,7 +65,7 @@ export const Navbar: React.FC = () => {
                 {item.label}
                 {isActive && (
                   <motion.span
-                    layoutId={prefersReduced ? undefined : 'nav-active-underline'}
+                    {...(prefersReduced ? {} : { layoutId: 'nav-active-underline' })}
                     transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                     className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#278674]"
                     aria-hidden="true"

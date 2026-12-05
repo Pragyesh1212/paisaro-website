@@ -80,7 +80,7 @@ export const BuiltForIndia: React.FC = () => {
               {/* 6 signature Indian transaction cards */}
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {INDIA_DAILY_MOMENTS.map((moment, idx) => {
-                  const Icon = MOMENT_ICONS[idx % MOMENT_ICONS.length];
+                  const Icon = MOMENT_ICONS[idx % MOMENT_ICONS.length] ?? ShoppingBasket;
                   const isIncome = moment.amount > 0;
                   return (
                     <div

@@ -107,7 +107,21 @@ export const HERO_PREVIEW_DATA = {
   ] as HeroTransaction[],
 };
 
-export const FEATURE_CATEGORIES = [
+interface FeatureCategory {
+  name: string;
+  amount: number;
+  count: number;
+  share: number;
+  color: string;
+}
+
+export const FEATURE_CATEGORIES: readonly [
+  FeatureCategory,
+  FeatureCategory,
+  FeatureCategory,
+  FeatureCategory,
+  ...FeatureCategory[]
+] = [
   { name: 'Rent & Bills', amount: 9720, count: 4, share: 43, color: '#103E30' },
   { name: 'Food & Groceries', amount: 6420, count: 19, share: 29, color: '#278674' },
   { name: 'Shopping & Lifestyle', amount: 3630, count: 5, share: 16, color: '#589C81' },
@@ -163,13 +177,25 @@ export const FEATURE_GOALS = [
   { name: 'Goa Winter Trip', saved: 19000, target: 25000, monthly: 1500, eta: '4 months left' },
 ];
 
-export const FEATURE_CALENDAR_BILLS = [
+interface CalendarBill {
+  day: number;
+  label: string;
+  amount: number;
+  status: string;
+  cadence: string;
+}
+
+export const FEATURE_CALENDAR_BILLS: readonly [
+  CalendarBill,
+  CalendarBill,
+  CalendarBill,
+  ...CalendarBill[]
+] = [
   { day: 5, label: 'House Rent', amount: 8000, status: 'Paid', cadence: 'Monthly' },
   { day: 12, label: 'Fiber Broadband', amount: 999, status: 'Paid', cadence: 'Monthly' },
   { day: 19, label: 'Electricity Bill', amount: 1250, status: 'Due in 3 days', cadence: 'Monthly' },
   { day: 25, label: 'Mobile Postpaid', amount: 600, status: 'Scheduled', cadence: 'Monthly' },
 ];
-
 export type ShowcaseTabId = 'overview' | 'transactions' | 'budgets' | 'goals' | 'calendar';
 
 export interface ShowcaseTab {
@@ -181,7 +207,10 @@ export interface ShowcaseTab {
   highlights: string[];
 }
 
-export const SHOWCASE_TABS: ShowcaseTab[] = [
+export const SHOWCASE_TABS: readonly [
+  ShowcaseTab,
+  ...ShowcaseTab[]
+] = [
   {
     id: 'overview',
     label: 'Overview',
@@ -317,7 +346,10 @@ export interface AIConversationItem {
   note: string;
 }
 
-export const AI_CONVERSATIONS: AIConversationItem[] = [
+export const AI_CONVERSATIONS: readonly [
+  AIConversationItem,
+  ...AIConversationItem[]
+] = [
   {
     id: 'where-money-went',
     question: 'Where did most of my money go this month?',
@@ -502,7 +534,19 @@ export const INDIA_PILLARS = [
   },
 ];
 
-export const ROADMAP_MODULES = [
+interface RoadmapModule {
+  phase: string;
+  name: string;
+  status: string;
+  description: string;
+  isPrimary: boolean;
+  capabilities: string[];
+}
+
+export const ROADMAP_MODULES: readonly [
+  RoadmapModule,
+  ...RoadmapModule[]
+] = [
   {
     phase: '01',
     name: 'Paisaro Money',

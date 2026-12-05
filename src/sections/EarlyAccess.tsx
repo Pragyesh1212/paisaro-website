@@ -152,7 +152,14 @@ export const EarlyAccess: React.FC = () => {
                           value={name}
                           onChange={(e) => {
                             setName(e.target.value);
-                            if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+
+                            if (errors.name) {
+                              setErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.name;
+                                return next;
+                              });
+                            }
                           }}
                           aria-invalid={Boolean(errors.name)}
                           aria-describedby={errors.name ? 'early-access-name-error' : undefined}
@@ -190,7 +197,14 @@ export const EarlyAccess: React.FC = () => {
                           value={email}
                           onChange={(e) => {
                             setEmail(e.target.value);
-                            if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+
+                            if (errors.email) {
+                              setErrors((prev) => {
+                                const next = { ...prev };
+                                delete next.email;
+                                return next;
+                              });
+                            }
                           }}
                           aria-invalid={Boolean(errors.email)}
                           aria-describedby={errors.email ? 'early-access-email-error' : undefined}

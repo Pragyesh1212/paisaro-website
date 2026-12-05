@@ -78,7 +78,7 @@ export const FutureVision: React.FC = () => {
           {/* Future Concept Modules connected visually */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
             {futureModules.map((mod, idx) => {
-              const Icon = FUTURE_ICONS[idx % FUTURE_ICONS.length];
+              const Icon = FUTURE_ICONS[idx % FUTURE_ICONS.length] ?? MessageSquareText;
               return (
                 <Reveal
                   key={mod.name}

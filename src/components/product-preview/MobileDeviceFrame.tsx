@@ -7,7 +7,6 @@ interface MobileDeviceFrameProps {
   activeNav: ShowcaseTabId;
   onSelectNav?: (tab: ShowcaseTabId) => void;
   statusBarTheme?: 'dark-forest' | 'light';
-  size?: 'default' | 'hero';
   ariaLabel: string;
   contentClassName?: string;
 }
@@ -34,7 +33,6 @@ export const MobileDeviceFrame: React.FC<MobileDeviceFrameProps> = ({
   activeNav,
   onSelectNav,
   statusBarTheme = 'light',
-  size = 'default',
   ariaLabel,
   contentClassName = '',
 }) => {

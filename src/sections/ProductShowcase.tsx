@@ -50,7 +50,7 @@ export const ProductShowcase: React.FC = () => {
               >
                 {isSelected && (
                   <motion.span
-                    layoutId={prefersReduced ? undefined : 'showcase-active-tab'}
+                    {...(prefersReduced ? {} : { layoutId: 'showcase-active-tab' })}
                     transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                     className="absolute inset-0 rounded-xl bg-[#103E30]"
                     aria-hidden="true"
