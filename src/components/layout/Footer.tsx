@@ -142,20 +142,44 @@ export const Footer: React.FC = () => {
                   href="#early-access"
                   className="inline-flex items-center py-1 text-xs font-semibold text-[#B8F47C] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                 >
-                  Open early access demo →
+                  Join the waitlist →
                 </a>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-14 pt-8 border-t border-white/12 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-[#CDE0D7]">
-          <p>© {currentYear} Paisaro. All rights reserved.</p>
-          <p>
-            Paisaro is an upcoming personal money management application. Product previews are
-            illustrative.
-          </p>
-        </div>
+        <div className="mt-14 border-t border-white/12 pt-8">
+  <div className="flex flex-col gap-5 text-xs text-[#CDE0D7] sm:flex-row sm:items-center sm:justify-between">
+    <p>
+      © {currentYear} Paisaro. All rights reserved.
+    </p>
+
+    <nav
+      aria-label="Legal navigation"
+      className="flex flex-wrap items-center gap-x-6 gap-y-3"
+    >
+      <a
+        href="/privacy"
+        className="transition-colors hover:text-[#B8F47C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C]"
+      >
+        Privacy Policy
+      </a>
+
+      <a
+        href="/terms"
+        className="transition-colors hover:text-[#B8F47C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C]"
+      >
+        Terms of Use
+      </a>
+    </nav>
+  </div>
+
+  <p className="mt-5 text-xs leading-relaxed text-[#CDE0D7]">
+    Paisaro is an upcoming personal money management
+    application. Product previews are illustrative.
+  </p>
+</div>
       </div>
     </footer>
   );

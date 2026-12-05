@@ -14,7 +14,21 @@ import { FutureVision } from './sections/FutureVision';
 import { FAQ } from './sections/FAQ';
 import { EarlyAccess } from './sections/EarlyAccess';
 
+import { PrivacyPolicy } from './pages/legal/PrivacyPolicy';
+import { TermsOfUse } from './pages/legal/TermsOfUse';
+
 export default function App() {
+  const pathname =
+    window.location.pathname.replace(/\/+$/, '') || '/';
+
+  if (pathname === '/privacy') {
+    return <PrivacyPolicy />;
+  }
+
+  if (pathname === '/terms') {
+    return <TermsOfUse />;
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F6F8F4] text-[#101C16]">
