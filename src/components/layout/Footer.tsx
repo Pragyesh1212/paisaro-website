@@ -135,9 +135,14 @@ export const Footer: React.FC = () => {
                   Currently in pre-launch development with Android planned as the initial platform.
                 </p>
                 <p className="text-xs leading-relaxed text-[#CDE0D7]">
-                  Official support channels and social profiles will be announced ahead of public
-                  release.
+                  Official social profiles will be announced soon.
                 </p>
+                <div className="space-y-2 text-xs">
+                  <p className="font-semibold text-white">Get in touch</p>
+                  <a href="mailto:hello@paisaro.co.in" className="block break-all hover:text-[#B8F47C] hover:underline">hello@paisaro.co.in</a>
+                  <a href="mailto:support@paisaro.co.in" className="block break-all hover:text-[#B8F47C] hover:underline">support@paisaro.co.in</a>
+                  <a href="mailto:privacy@paisaro.co.in" className="block break-all hover:text-[#B8F47C] hover:underline">privacy@paisaro.co.in</a>
+                </div>
                 <a
                   href="#early-access"
                   className="inline-flex items-center py-1 text-xs font-semibold text-[#B8F47C] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"

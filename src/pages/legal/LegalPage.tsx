@@ -52,7 +52,7 @@ export function LegalPage({
             </p>
 
             <p className="mt-4 text-xs font-medium text-[#66756C]">
-              Last updated: December 5, 2026
+              Last updated: December 6, 2026
             </p>
           </div>
 
@@ -72,6 +72,9 @@ export function LegalPage({
           </a>
           <a href="/terms" className="hover:text-white">
             Terms of Use
+          </a>
+          <a href="mailto:hello@paisaro.co.in" className="hover:text-white">
+            Contact
           </a>
         </div>
 

@@ -16,7 +16,8 @@ export function TermsOfUse() {
         <p>
           These terms apply to the pre-launch website,
           interactive demonstrations and early access
-          registration services.
+          registration services. Paisaro is an independently owned
+          and operated project based in India.
         </p>
       </LegalSection>
 
@@ -178,8 +179,15 @@ export function TermsOfUse() {
         </p>
 
         <p className="rounded-xl bg-[#F6F8F4] p-4">
-          Official contact details will be published
-          before public launch.
+          General enquiries:{' '}
+          <a href="mailto:hello@paisaro.co.in" className="break-all font-semibold text-[#103E30] underline">
+            hello@paisaro.co.in
+          </a>
+          <br />
+          Support:{' '}
+          <a href="mailto:support@paisaro.co.in" className="break-all font-semibold text-[#103E30] underline">
+            support@paisaro.co.in
+          </a>
         </p>
       </LegalSection>
     </LegalPage>

@@ -11,7 +11,8 @@ export function PrivacyPolicy() {
           Paisaro is an upcoming India-first personal money
           management application. This Privacy Policy applies
           to our pre-launch website and early access
-          registration services.
+          registration services. Paisaro is independently owned and
+          operated by an individual in India.
         </p>
 
         <p>
@@ -78,8 +79,8 @@ export function PrivacyPolicy() {
 
         <p>
           You may withdraw your marketing consent at any time
-          by contacting us or using the unsubscribe mechanism
-          provided in marketing communications.
+          by emailing privacy@paisaro.co.in. Any future marketing
+          emails will also include an unsubscribe mechanism.
         </p>
 
         <p>
@@ -108,8 +109,11 @@ export function PrivacyPolicy() {
             and automated abuse prevention.
           </li>
           <li>
-            Website and API hosting providers —
-            infrastructure and service availability.
+            Cloudflare Workers — website hosting.
+          </li>
+          <li>Render — backend API hosting.</li>
+          <li>
+            Zoho Mail — customer communication and support.
           </li>
         </ul>
 
@@ -228,8 +232,10 @@ export function PrivacyPolicy() {
         </p>
 
         <p className="rounded-xl bg-[#F6F8F4] p-4">
-          Official privacy contact details will be published
-          before public launch.
+          Privacy and grievance contact:{' '}
+          <a href="mailto:privacy@paisaro.co.in" className="break-all font-semibold text-[#103E30] underline">
+            privacy@paisaro.co.in
+          </a>
         </p>
       </LegalSection>
     </LegalPage>
