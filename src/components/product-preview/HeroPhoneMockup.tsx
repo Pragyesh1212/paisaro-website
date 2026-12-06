@@ -11,6 +11,7 @@ import { HERO_PREVIEW_DATA, HeroTransaction } from '../../data/paisaroData';
 import { formatINR } from '../../utils/currency';
 import { PaisaroLogo } from '../common/PaisaroLogo';
 import { MobileDeviceFrame } from './MobileDeviceFrame';
+import { DeviceDepth } from './DeviceDepth';
 
 function getTxIcon(category: HeroTransaction['category']) {
   switch (category) {
@@ -64,7 +65,7 @@ export const HeroPhoneMockup: React.FC = () => {
       {/* Subtle architectural backing plate behind the device */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 sm:inset-x-8 top-8 bottom-12 rounded-[40px] border border-[#DCE4DC] bg-white/85 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] overflow-hidden"
+        className="hero-backing pointer-events-none absolute inset-x-3 sm:inset-x-8 top-8 bottom-12 rounded-[40px] border border-[#DCE4DC] bg-white/85 shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] overflow-hidden"
       >
         <svg
           viewBox="0 0 480 540"
@@ -89,7 +90,7 @@ export const HeroPhoneMockup: React.FC = () => {
       </div>
 
       {/* Floating insight cards: shown on xl+ where column width guarantees zero screen clipping */}
-      <div className="hidden xl:block absolute -left-4 top-12 z-30 w-[178px] rounded-2xl border border-[#DCE4DC] bg-white p-3.5 shadow-[0_16px_36px_rgba(16,28,22,0.09),0_2px_6px_rgba(16,28,22,0.04)]">
+      <div className="hero-float hero-float--savings hidden xl:block absolute -left-4 top-12 z-30 w-[178px] rounded-2xl border border-[#DCE4DC] bg-white p-3.5 shadow-[0_16px_36px_rgba(16,28,22,0.09),0_2px_6px_rgba(16,28,22,0.04)]">
         <div className="flex items-center justify-between">
           <p className="text-[11px] font-semibold text-[#4A5A51]">Monthly savings</p>
           <span className="text-[11px] font-bold text-[#1B6B5C] tabular-nums">
@@ -110,7 +111,7 @@ export const HeroPhoneMockup: React.FC = () => {
         </p>
       </div>
 
-      <div className="hidden xl:block absolute -right-4 top-44 z-30 w-[178px] rounded-2xl border border-white/15 bg-[#103E30] p-3.5 text-white shadow-[0_20px_44px_rgba(16,62,48,0.24)]">
+      <div className="hero-float hero-float--budget hidden xl:block absolute -right-4 top-44 z-30 w-[178px] rounded-2xl border border-white/15 bg-[#103E30] p-3.5 text-white shadow-[0_20px_44px_rgba(16,62,48,0.24)]">
         <p className="text-[11px] font-medium text-[#D6E6DF]">Budget remaining</p>
         <p className="mt-1 font-display text-[20px] font-extrabold text-[#B8F47C] tracking-tight tabular-nums">
           {formatINR(HERO_PREVIEW_DATA.budgetRemaining)}
@@ -121,7 +122,7 @@ export const HeroPhoneMockup: React.FC = () => {
         </div>
       </div>
 
-      <div className="hidden xl:block absolute -left-3 bottom-16 z-30 w-[206px] rounded-2xl border border-[#DCE4DC] bg-white p-3.5 shadow-[0_16px_36px_rgba(16,28,22,0.09),0_2px_6px_rgba(16,28,22,0.04)]">
+      <div className="hero-float hero-float--bill hidden xl:block absolute -left-3 bottom-16 z-30 w-[206px] rounded-2xl border border-[#DCE4DC] bg-white p-3.5 shadow-[0_16px_36px_rgba(16,28,22,0.09),0_2px_6px_rgba(16,28,22,0.04)]">
         <div className="flex items-start gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F8F4] border border-[#DCE4DC] text-[#103E30]">
             <Zap className="h-4 w-4" aria-hidden="true" />
@@ -142,6 +143,7 @@ export const HeroPhoneMockup: React.FC = () => {
 
       {/* Shared Flagship Smartphone Shell at full natural height & proportion */}
       <div className="relative z-20">
+        <DeviceDepth>
         <MobileDeviceFrame
           activeNav="overview"
           statusBarTheme="dark-forest"
@@ -320,6 +322,7 @@ export const HeroPhoneMockup: React.FC = () => {
             </div>
           </div>
         </MobileDeviceFrame>
+        </DeviceDepth>
       </div>
 
       {/* Compact insight summary row below phone on viewports < xl (320px–1279px) to prevent any screen overlap */}
@@ -345,7 +348,7 @@ export const HeroPhoneMockup: React.FC = () => {
       </div>
 
       {/* Explicit pre-launch preview label */}
-      <p className="mt-4 text-center text-xs font-medium text-[#4A5A51]">
+      <p className="hero-demo-caption mt-4 text-center text-xs font-medium text-[#4A5A51]">
         Illustrative product preview · Fictional November demo ledger
       </p>
     </div>

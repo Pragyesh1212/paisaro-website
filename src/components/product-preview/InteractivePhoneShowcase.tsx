@@ -25,6 +25,7 @@ import { formatINR } from '../../utils/currency';
 import { EASE_OUT_EXPO } from '../common/MotionPrimitives';
 import { PaisaroLogo } from '../common/PaisaroLogo';
 import { MobileDeviceFrame } from './MobileDeviceFrame';
+import { DeviceDepth } from './DeviceDepth';
 
 interface InteractivePhoneShowcaseProps {
   activeTab: ShowcaseTabId;
@@ -71,7 +72,8 @@ export const InteractivePhoneShowcase: React.FC<InteractivePhoneShowcaseProps> =
 
   return (
     <div className="mx-auto w-full max-w-[356px]">
-      <MobileDeviceFrame
+      <DeviceDepth interactive>
+        <MobileDeviceFrame
         activeNav={activeTab}
         onSelectNav={onTabChange}
         statusBarTheme="light"
@@ -81,9 +83,9 @@ export const InteractivePhoneShowcase: React.FC<InteractivePhoneShowcaseProps> =
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeTab}
-            initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+            initial={prefersReduced ? false : { y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            exit={{ opacity: 1 }}
             transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
             className="space-y-3.5"
           >
@@ -453,6 +455,7 @@ export const InteractivePhoneShowcase: React.FC<InteractivePhoneShowcaseProps> =
           </motion.div>
         </AnimatePresence>
       </MobileDeviceFrame>
+        </DeviceDepth>
 
       <p className="mt-4 text-center text-xs font-medium text-[#4A5A51]">
         Interactive preview · Illustrative November demo data

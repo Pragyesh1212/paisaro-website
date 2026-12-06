@@ -57,7 +57,7 @@ export const MobileDeviceFrame: React.FC<MobileDeviceFrameProps> = ({
 
       {/* Outer dark-titanium hardware bezel with realistic layered elevation */}
       <div
-        className="relative rounded-[48px] bg-[#0F1B15] p-[8px] shadow-[0_34px_82px_rgba(16,28,22,0.22),0_12px_28px_rgba(16,62,48,0.13),inset_0_0_0_1px_rgba(255,255,255,0.22)]"
+        className="paisaro-device-hardware relative rounded-[48px] bg-[#0F1B15] p-[8px] shadow-[0_34px_82px_rgba(16,28,22,0.22),0_12px_28px_rgba(16,62,48,0.13),inset_0_0_0_1px_rgba(255,255,255,0.22)]"
         role="region"
         aria-label={ariaLabel}
       >

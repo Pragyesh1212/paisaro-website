@@ -1,11 +1,11 @@
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, motion, useScroll } from 'motion/react';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Hero } from './sections/Hero';
 import { Problem } from './sections/Problem';
 import { Features } from './sections/Features';
 import { SafeToSpend } from './sections/SafeToSpend';
-import { ProductShowcase } from './sections/ProductShowcase';
+import { ScrollJourney } from './components/experience/ScrollJourney';
 import { HowItWorks } from './sections/HowItWorks';
 import { PaisaroAI } from './sections/PaisaroAI';
 import { Privacy } from './sections/Privacy';
@@ -18,6 +18,7 @@ import { PrivacyPolicy } from './pages/legal/PrivacyPolicy';
 import { TermsOfUse } from './pages/legal/TermsOfUse';
 
 export default function App() {
+  const { scrollYProgress } = useScroll();
   const pathname =
     window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -39,14 +40,15 @@ export default function App() {
           Skip to main content
         </a>
 
+        <motion.div aria-hidden="true" className="experience-progress" style={{scaleX:scrollYProgress}} />
         <Navbar />
 
-        <main id="main-content">
+        <main id="main-content" className="premium-page">
           <Hero />
           <Problem />
+          <ScrollJourney />
           <Features />
           <SafeToSpend />
-          <ProductShowcase />
           <HowItWorks />
           <PaisaroAI />
           <Privacy />
