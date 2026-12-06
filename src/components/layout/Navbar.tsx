@@ -55,7 +55,7 @@ export const Navbar: React.FC = () => {
               <a
                 key={item.href}
                 href={item.href}
-                aria-current={isActive ? 'true' : undefined}
+                aria-current={isActive ? 'location' : undefined}
                 className={`relative py-2 text-[14px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#103E30] rounded ${
                   isActive
                     ? 'text-[#103E30] font-semibold'
@@ -64,9 +64,7 @@ export const Navbar: React.FC = () => {
               >
                 {item.label}
                 {isActive && (
-                  <motion.span
-                    {...(prefersReduced ? {} : { layoutId: 'nav-active-underline' })}
-                    transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                  <span
                     className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#278674]"
                     aria-hidden="true"
                   />
@@ -118,6 +116,7 @@ export const Navbar: React.FC = () => {
                     key={item.href}
                     href={item.href}
                     onClick={handleNavClick}
+                    aria-current={isActive ? 'location' : undefined}
                     className={`flex min-h-[44px] items-center justify-between rounded-lg px-3 text-[15px] font-medium transition-colors ${
                       isActive
                         ? 'bg-[#F6F8F4] text-[#103E30] font-semibold'
