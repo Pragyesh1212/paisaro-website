@@ -1,3 +1,4 @@
+
 import { useEffect, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { PaisaroLogo } from '../../components/common/PaisaroLogo';
@@ -14,9 +15,47 @@ export function LegalPage({
   children,
 }: LegalPageProps) {
   useEffect(() => {
-    document.title = `${title} | Paisaro`;
+    const pageTitle = `${title} | Paisaro`;
+
+    const pageUrl =
+      `https://paisaro.co.in${window.location.pathname.replace(/\/+$/, '')}`;
+
+    document.title = pageTitle;
+
+    // Primary SEO metadata
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', description);
+
+    // Canonical URL
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute('href', pageUrl);
+
+    // Open Graph metadata
+    document
+      .querySelector('meta[property="og:url"]')
+      ?.setAttribute('content', pageUrl);
+
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute('content', pageTitle);
+
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute('content', description);
+
+    // Twitter / X metadata
+    document
+      .querySelector('meta[name="twitter:title"]')
+      ?.setAttribute('content', pageTitle);
+
+    document
+      .querySelector('meta[name="twitter:description"]')
+      ?.setAttribute('content', description);
+
     window.scrollTo(0, 0);
-  }, [title]);
+  }, [title, description]);
 
   return (
     <div className="min-h-screen bg-[#F6F8F4] text-[#101C16]">
@@ -73,7 +112,10 @@ export function LegalPage({
           <a href="/terms" className="hover:text-white">
             Terms of Use
           </a>
-          <a href="mailto:hello@paisaro.co.in" className="hover:text-white">
+          <a
+            href="mailto:hello@paisaro.co.in"
+            className="hover:text-white"
+          >
             Contact
           </a>
         </div>
