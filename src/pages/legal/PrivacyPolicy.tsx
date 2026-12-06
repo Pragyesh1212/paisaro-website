@@ -112,6 +112,7 @@ export function PrivacyPolicy() {
             Cloudflare Workers — website hosting.
           </li>
           <li>Render — backend API hosting.</li>
+          <li>Google Analytics — optional website usage measurement when you consent.</li>
           <li>
             Zoho Mail — customer communication and support.
           </li>
@@ -143,9 +144,14 @@ export function PrivacyPolicy() {
         </p>
 
         <p>
-          If additional advertising or analytics technologies
-          are introduced, we will update this notice and
-          implement applicable consent controls.
+          With your permission, Google Analytics uses cookies and processes
+          device, browser, and website usage information to measure visits
+          and feature interactions. We do not intentionally send your name,
+          email or calculator financial values to Google Analytics.
+          You can reject or withdraw optional analytics at any time using
+          Cookie preferences. Your choice is stored in your browser and
+          does not affect your ability to register. Withdrawal stops future
+          analytics collection on this browser; it does not erase data already collected.
         </p>
       </LegalSection>
 

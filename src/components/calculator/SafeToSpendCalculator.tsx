@@ -1,3 +1,4 @@
+import { trackCalculatorUse, trackEvent } from '../../services/analytics';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CalendarCheck2, Coffee, RotateCcw } from 'lucide-react';
 import {
@@ -238,7 +239,11 @@ export const SafeToSpendCalculator: React.FC = () => {
     setResetVersion((v) => v + 1);
   };
 
-  const resetDefaults = () => applyPreset(PRESETS[0]);
+  const resetDefaults = () => {
+    applyPreset(PRESETS[0]);
+    trackCalculatorUse();
+    trackEvent('calculator_reset');
+  };
 
   const positiveBalance = Math.max(0, availableBalance);
   const totalDenominator = Math.max(1, positiveBalance, result.reservedTotal);
@@ -264,7 +269,7 @@ export const SafeToSpendCalculator: React.FC = () => {
               <button
                 key={preset.label}
                 type="button"
-                onClick={() => applyPreset(preset)}
+                onClick={() => { applyPreset(preset); trackCalculatorUse(); trackEvent('calculator_preset_selected'); }}
                 className={`min-h-[42px] rounded-xl px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103E30] ${
                   isSelected
                     ? 'bg-[#103E30] text-white'
@@ -303,6 +308,7 @@ export const SafeToSpendCalculator: React.FC = () => {
             onChange={(v) => {
               setAvailableBalance(v);
               setActivePreset('');
+              trackCalculatorUse();
             }}
           />
           <ControlField
@@ -317,6 +323,7 @@ export const SafeToSpendCalculator: React.FC = () => {
             onChange={(v) => {
               setUpcomingBills(v);
               setActivePreset('');
+              trackCalculatorUse();
             }}
           />
           <ControlField
@@ -331,6 +338,7 @@ export const SafeToSpendCalculator: React.FC = () => {
             onChange={(v) => {
               setSavingsTarget(v);
               setActivePreset('');
+              trackCalculatorUse();
             }}
           />
           <ControlField
@@ -345,6 +353,7 @@ export const SafeToSpendCalculator: React.FC = () => {
             onChange={(v) => {
               setEmergencyReserve(v);
               setActivePreset('');
+              trackCalculatorUse();
             }}
           />
           <ControlField
@@ -360,6 +369,7 @@ export const SafeToSpendCalculator: React.FC = () => {
             onChange={(v) => {
               setDaysUntilIncome(Math.max(0, Math.floor(v)));
               setActivePreset('');
+              trackCalculatorUse();
             }}
           />
         </div>

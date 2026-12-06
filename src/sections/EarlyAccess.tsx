@@ -1,4 +1,4 @@
-
+import { trackEvent } from '../services/analytics';
 import React, { useRef, useState } from 'react';
 import {
   Turnstile,
@@ -117,6 +117,7 @@ export const EarlyAccess: React.FC = () => {
 
       if (result.ok) {
         registrationSucceeded = true;
+        trackEvent('generate_lead');
 
         setSubmittedName(trimmedName);
         setSubmittedEmail(trimmedEmail);
