@@ -85,6 +85,7 @@ export const Footer: React.FC = () => {
             <div>
               <h2 className="font-display text-sm font-bold text-white">About &amp; Trust</h2>
               <ul className="mt-4 space-y-2.5 text-sm text-[#E4EFEA]">
+                <li><a href="/about/" className="inline-block py-1 hover:text-[#B8F47C] transition-colors">About Paisaro</a></li>
                 <li>
                   <a
                     href="#why-paisaro"

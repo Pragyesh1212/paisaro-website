@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO -->
-    <title>Paisaro | Expense Tracker &amp; Personal Finance App for India</title>
+    <title>Paisaro – Personal Finance &amp; Money Manager for India</title>
 
     <meta
       name="description"
@@ -98,28 +98,61 @@
 
     <!-- Structured Data: Paisaro Pre-launch Website -->
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "@id": "https://paisaro.co.in/#website",
-        "name": "Paisaro",
-        "alternateName": "पैसारो",
-        "url": "https://paisaro.co.in/",
-        "description": "An upcoming India-first personal finance and expense management platform designed to simplify everyday money management, budgeting, savings and financial planning.",
-        "inLanguage": "en-IN",
-        "publisher": {
-          "@type": "Organization",
-          "@id": "https://paisaro.co.in/#publisher",
-          "name": "Paisaro",
-          "url": "https://paisaro.co.in/",
-          "email": "hello@paisaro.co.in"
-        }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://paisaro.co.in/#publisher",
+      "name": "Paisaro",
+      "alternateName": "पैसारो",
+      "url": "https://paisaro.co.in/",
+      "description": "Paisaro is an upcoming India-first personal money management product for budgeting, expenses, savings goals and everyday spending decisions.",
+      "email": "hello@paisaro.co.in",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://paisaro.co.in/brand-logo.png",
+        "width": 512,
+        "height": 512
       }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://paisaro.co.in/#website",
+      "name": "Paisaro",
+      "alternateName": "पैसारो",
+      "url": "https://paisaro.co.in/",
+      "inLanguage": "en-IN",
+      "publisher": {
+        "@id": "https://paisaro.co.in/#publisher"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://paisaro.co.in/#webpage",
+      "url": "https://paisaro.co.in/",
+      "name": "Paisaro – Personal Finance & Money Manager for India",
+      "isPartOf": {
+        "@id": "https://paisaro.co.in/#website"
+      },
+      "about": {
+        "@id": "https://paisaro.co.in/#publisher"
+      },
+      "inLanguage": "en-IN"
+    }
+  ]
+}
     </script>
   </head>
 
   <body class="bg-[#F6F8F4] text-[#101C16] antialiased selection:bg-[#B8F47C] selection:text-[#103E30]">
     <div id="root"></div>
+    <noscript><main style="max-width:720px;margin:40px auto;padding:24px;font-family:system-ui">
+      <h1>Paisaro — Personal finance and money management for India</h1>
+      <p>Paisaro is an upcoming personal money management app for tracking expenses, planning budgets, setting savings goals and understanding everyday spending. The product is currently in pre-launch development.</p>
+      <p><a href="/about/">About Paisaro</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
+      <p>Enable JavaScript to use the calculator and join early access.</p>
+    </main></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
