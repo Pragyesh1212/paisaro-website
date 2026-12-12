@@ -11,6 +11,7 @@ import { PaisaroAI } from './sections/PaisaroAI';
 import { Privacy } from './sections/Privacy';
 import { BuiltForIndia } from './sections/BuiltForIndia';
 import { FutureVision } from './sections/FutureVision';
+import { Founder } from './sections/Founder';
 import { FAQ } from './sections/FAQ';
 import { EarlyAccess } from './sections/EarlyAccess';
 
@@ -54,6 +55,7 @@ export default function App() {
           <Privacy />
           <BuiltForIndia />
           <FutureVision />
+          <Founder />
           <FAQ />
           <EarlyAccess />
         </main>
