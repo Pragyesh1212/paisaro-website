@@ -1,0 +1,59 @@
+header.paisaro-header {
+    background: #F6F8F4;
+    border-bottom: 1px solid #E1E7E1;
+    padding: 0;
+    color: #101C16;
+}
+
+.paisaro-header-inner {
+    max-width: 1280px;
+    height: 68px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+header .paisaro-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #101C16;
+    text-decoration: none;
+    white-space: nowrap;
+    font-size: 1.42rem;
+    font-weight: 800;
+    letter-spacing: -0.048em;
+    line-height: 1;
+}
+
+header .paisaro-brand img {
+    display: block;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+header .paisaro-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #103E30;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.paisaro-back:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .paisaro-header-inner {
+        padding: 0 20px;
+    }
+}

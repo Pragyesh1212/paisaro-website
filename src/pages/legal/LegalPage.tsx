@@ -59,10 +59,10 @@ export function LegalPage({
 
   return (
     <div className="min-h-screen bg-[#F6F8F4] text-[#101C16]">
-      <header className="border-b border-[#E1E7E1] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+      <header className="border-b border-[#E1E7E1] bg-[#F6F8F4]">
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
           <a href="/" aria-label="Paisaro home">
-            <PaisaroLogo size="md" />
+            <PaisaroLogo variant="dark" size="md" />
           </a>
 
           <a
