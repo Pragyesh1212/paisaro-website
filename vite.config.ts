@@ -8,8 +8,32 @@ import { defineConfig } from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [
-      react(),
-      tailwindcss(),
+  react(),
+  tailwindcss(),
+
+  // Serve static SEO pages during local development.
+  {
+    name: 'paisaro-static-page-routing',
+
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const routes: Record<string, string> = {
+          '/founder': '/founder/index.html',
+          '/founder/': '/founder/index.html',
+          '/about': '/about/index.html',
+          '/about/': '/about/index.html',
+        };
+
+        const url = req.url?.split('?')[0] || '';
+
+        if (routes[url]) {
+          req.url = routes[url];
+        }
+
+        next();
+      });
+    },
+  },
 
       // Preserve unbundled assets in production.
       {
