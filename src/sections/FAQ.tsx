@@ -74,6 +74,9 @@ export const FAQ: React.FC = () => {
                     >
                       <p className="pb-5 pr-4 sm:pr-8 text-[15px] leading-[1.7] text-[#4A5A51]">
                         {item.answer}
+                        {item.link && (
+                          <>{' '}<a href={item.link.href} className="font-semibold text-[#103E30] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103E30] rounded">{item.link.label}</a></>
+                        )}
                       </p>
                     </motion.div>
                   )}

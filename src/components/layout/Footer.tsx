@@ -1,4 +1,5 @@
 import React from 'react';
+import { Instagram, Linkedin } from 'lucide-react';
 import { PaisaroLogo } from '../common/PaisaroLogo';
 
 export const Footer: React.FC = () => {
@@ -136,9 +137,22 @@ export const Footer: React.FC = () => {
                 <p className="leading-relaxed">
                   Currently in pre-launch development with Android planned as the initial platform.
                 </p>
-                <p className="text-xs leading-relaxed text-[#CDE0D7]">
-                  Official social profiles will be announced soon.
-                </p>
+                <div className="flex flex-col items-start gap-1">
+                  <a
+                    href="https://www.linkedin.com/company/paisaro/"
+                    className="inline-flex items-center gap-2 py-1 text-xs font-semibold text-[#B8F47C] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    <Linkedin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Paisaro on LinkedIn
+                  </a>
+                  <a
+                    href="https://www.instagram.com/paisaro.in/"
+                    className="inline-flex items-center gap-2 py-1 text-xs font-semibold text-[#B8F47C] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
+                  >
+                    <Instagram className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Paisaro on Instagram
+                  </a>
+                </div>
                 <div className="space-y-2 text-xs">
                   <p className="font-semibold text-white">Get in touch</p>
                   <a href="mailto:hello@paisaro.co.in" className="block break-all hover:text-[#B8F47C] hover:underline">hello@paisaro.co.in</a>

@@ -9,7 +9,7 @@ export function Founder() {
           <p className="text-xs font-bold uppercase tracking-widest text-[#B8F47C]">The person behind Paisaro</p>
           <h2 id="founder-heading" className="mt-3 font-display text-3xl font-bold sm:text-4xl">Pragyesh Kumar Behera</h2>
           <p className="mt-2 font-semibold text-[#B8F47C]">Founder &amp; Developer, Paisaro</p>
-          <p className="mt-5 max-w-2xl leading-relaxed text-[#E4EFEA]">Paisaro was founded with a vision to make everyday money management simpler and more accessible for people in India.</p>
+          <p className="mt-5 max-w-2xl leading-relaxed text-[#E4EFEA]">Pragyesh Kumar Behera founded Paisaro to make everyday money management simpler and more accessible for people in India. As founder and developer, he is building the product around easy expense tracking and privacy-conscious financial management.</p>
           <a href="/founder/" className="mt-6 inline-flex rounded-xl bg-[#B8F47C] px-5 py-3 font-semibold text-[#103E30] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Meet the founder →</a>
         </div>
       </div>

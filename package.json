@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "lint": "tsc --noEmit",
-    "test": "node --test tests/currency.test.ts"
+    "test": "node --test tests/currency.test.ts tests/seo.test.mjs"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.4",
