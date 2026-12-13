@@ -588,6 +588,7 @@ export const ROADMAP_MODULES: readonly [
 export interface FAQItem {
   question: string;
   answer: string;
+  link?: { href: string; label: string };
 }
 
 export const FAQ_ITEMS: FAQItem[] = [
@@ -595,6 +596,11 @@ export const FAQ_ITEMS: FAQItem[] = [
     question: 'What is Paisaro?',
     answer:
       'Paisaro (पैसारो) is an upcoming India-first personal money management application currently in pre-launch development. It is designed to help ordinary people track income and expenses, stay ahead of monthly bills, understand their safe-to-spend amount, and build steady savings habits in one clear place.',
+  },
+  {
+    question: 'Who is the founder of Paisaro?',
+    answer: 'Pragyesh Kumar Behera is the founder and developer of Paisaro, an upcoming India-first personal money management application designed to simplify everyday expense tracking and budgeting.',
+    link: { href: '/founder/', label: 'Meet the founder of Paisaro' },
   },
   {
     question: 'Is Paisaro a bank or payment application?',
