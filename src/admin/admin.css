@@ -1,0 +1,149 @@
+.cms-login, .cms-layout {
+  min-height: 100vh;
+  background: #f7f6f0;
+  color: #173b2c;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.cms-login {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.cms-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: white;
+  padding: 40px;
+  border: 1px solid #dce4dc;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.cms-login-card img, .cms-sidebar img {
+  width: 65px;
+  margin: 0 auto 20px;
+}
+
+.cms-login-card h1 {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.cms-login-card button {
+  width: 100%;
+  margin: 24px 0;
+  background: #174b36;
+  color: white;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.cms-login-card a {
+  display: block;
+  font-size: 14px;
+}
+
+.cms-layout {
+  display: flex;
+}
+
+.cms-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: #123d2b;
+  color: white;
+  padding: 24px 16px;
+}
+
+.cms-sidebar h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 32px;
+}
+
+.cms-sidebar button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+}
+
+.cms-sidebar button:hover,
+.cms-sidebar button.active {
+  background: #286047;
+}
+
+.cms-main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+}
+
+.cms-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.cms-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.cms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.cms-card, .cms-panel {
+  background: white;
+  border: 1px solid #dce4dc;
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.cms-card {
+  text-align: left;
+}
+
+.cms-card:hover {
+  border-color: #174b36;
+}
+
+.cms-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.cms-card p {
+  font-size: 14px;
+  color: #63756b;
+}
+
+.cms-record {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cms-error {
+  background: #fef2f2;
+  color: #991b1b;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+@media (max-width: 700px) {
+  .cms-layout { flex-direction: column; }
+  .cms-sidebar { width: 100%; }
+  .cms-main { padding: 16px; }
+}
