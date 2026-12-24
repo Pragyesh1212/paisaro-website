@@ -328,3 +328,33 @@
     padding: 16px;
   }
 }
+
+.cms-revision {
+  border: 1px solid #dce4dc;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+  background: #f8faf7;
+}
+
+.cms-revision summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.cms-revision p {
+  margin: 12px 0;
+  color: #63756b;
+}
+
+.cms-revision pre {
+  padding: 16px;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: #edf3ee;
+  overflow: auto;
+  max-height: 400px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

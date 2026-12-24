@@ -1,3 +1,6 @@
+import SectionManager from './SectionManager';
+import RevisionHistory from './RevisionHistory';
+
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -155,6 +158,8 @@ export default function ContentManager({ path, permissions, request }: Props) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [search, setSearch] = useState('');
+  const [sectionPage, setSectionPage] = useState<RecordData | null>(null);
+  const [revisionRecord, setRevisionRecord] = useState<RecordData | null>(null);
 
   const can = (permission: string) => permissions.includes(permission);
 
@@ -290,6 +295,33 @@ export default function ContentManager({ path, permissions, request }: Props) {
     }
   }
 
+  if (sectionPage) {
+    return (
+      <SectionManager
+        pageId={sectionPage.id}
+        pageTitle={sectionPage.title}
+        permissions={permissions}
+        request={request}
+        onClose={() => {
+          setSectionPage(null);
+          refresh().catch(err => setError(err.message));
+        }}
+      />
+    );
+  }
+
+  if (revisionRecord && config.entity) {
+    return (
+      <RevisionHistory
+        entity={config.entity}
+        recordId={revisionRecord.id}
+        title={revisionRecord.fullName || revisionRecord.title || revisionRecord.name}
+        request={request}
+        onClose={() => setRevisionRecord(null)}
+      />
+    );
+  }
+
   const filtered = records.filter(record =>
     String(record.fullName || record.title || record.name || '')
       .toLowerCase().includes(search.toLowerCase())
@@ -408,6 +440,22 @@ export default function ContentManager({ path, permissions, request }: Props) {
           </div>
 
           <div className="cms-actions">
+            {path === 'pages' && (
+              <button className="cms-secondary"
+                disabled={busy || showForm}
+                onClick={() => setSectionPage(record)}>
+                Manage sections
+              </button>
+            )}
+
+            {config.entity && (
+              <button className="cms-secondary"
+                disabled={busy || showForm}
+                onClick={() => setRevisionRecord(record)}>
+                Revision history
+              </button>
+            )}
+
             {can(`${config.permission}.update`) && record.status !== 'ARCHIVED' && (
               <button className="cms-secondary" disabled={busy || showForm}
                 onClick={() => openForm(record)}>Edit</button>
