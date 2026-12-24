@@ -1,5 +1,6 @@
-﻿import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
+import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import { useEffect, useState } from 'react';
+import ContentManager from './ContentManager';
 import './admin.css';
 
 const api = import.meta.env.VITE_CMS_API_URL;
@@ -26,22 +27,31 @@ function Studio() {
 
   const [admin, setAdmin] = useState<any>(null);
   const [selected, setSelected] = useState('');
-  const [records, setRecords] = useState<any[]>([]);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
 
-  async function load(path: string) {
+  const [error, setError] = useState('');
+
+
+  async function load(path: string, method = 'GET', body?: unknown) {
     const token = await getAccessTokenSilently();
 
     const response = await fetch(`${api}/admin/${path}`, {
-      headers: { Authorization: `Bearer ${token}` },
+      method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`);
+      const result = await response.json().catch(() => null);
+      const message = Array.isArray(result?.message)
+        ? result.message.join(', ')
+        : result?.message;
+      throw new Error(message || `Request failed: ${response.status}`);
     }
 
-    return response.json();
+    return response.status === 204 ? null : response.json();
   }
 
   useEffect(() => {
@@ -52,20 +62,9 @@ function Studio() {
     }
   }, [isAuthenticated]);
 
-  async function openModule(path: string) {
+  function openModule(path: string) {
     setSelected(path);
-    setRecords([]);
     setError('');
-    setBusy(true);
-
-    try {
-      const data = await load(path);
-      setRecords(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Request failed');
-    } finally {
-      setBusy(false);
-    }
   }
 
   if (isLoading) {
@@ -118,7 +117,7 @@ function Studio() {
           setError('');
         }}>Overview</button>
 
-        {modules.map((module) => (
+        {modules.filter(m => admin.permissions?.includes((m.path === 'team' || m.path === 'departments' || m.path === 'designations' ? 'team' : m.path === 'pages' ? 'pages' : 'blogs') + '.read')).map((module) => (
           <button
             key={module.path}
             className={selected === module.path ? 'active' : ''}
@@ -153,7 +152,7 @@ function Studio() {
 
         {!selected ? (
           <div className="cms-grid">
-            {modules.map(module => (
+            {modules.filter(m => admin.permissions?.includes((m.path === 'team' || m.path === 'departments' || m.path === 'designations' ? 'team' : m.path === 'pages' ? 'pages' : 'blogs') + '.read')).map(module => (
               <button
                 className="cms-card"
                 key={module.path}
@@ -165,28 +164,14 @@ function Studio() {
             ))}
           </div>
         ) : (
-          <div className="cms-panel">
-            {busy ? (
-              <p>Loading records...</p>
-            ) : (
-              <>
-                <p>{records.length} records</p>
-                {records.length === 0 && <p>No records available.</p>}
-                {records.map(record => (
-                  <div className="cms-record" key={record.id}>
-                    <strong>
-                      {record.fullName || record.title || record.name}
-                    </strong>
-                    <span>
-                      {record.status || record.slug || ''}
-                    </span>
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </main>
+          <ContentManager
+          key={selected}
+          path={selected}
+          permissions={admin.permissions || []}
+          request={load}
+        />
+      )}
+    </main>
     </div>
   );
 }
