@@ -1,5 +1,9 @@
 import SectionManager from './SectionManager';
 import RevisionHistory from './RevisionHistory';
+import InlineImage from './InlineImage';
+import type { ImageAsset } from './InlineImage';
+import DraftPreview from './DraftPreview';
+import type { PreviewData } from './DraftPreview';
 
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -74,6 +78,7 @@ const configurations: Record<string, {
         options: ['NEITHER', 'FOUNDER', 'CO_FOUNDER'],
         defaultValue: 'NEITHER',
       },
+      { key: 'photoId', label: 'Profile photo', type: 'image' },
       { key: 'shortBio', label: 'Short biography', type: 'textarea', max: 500 },
       { key: 'biography', label: 'Full biography', type: 'textarea', max: 20000 },
       { key: 'linkedInUrl', label: 'LinkedIn URL', type: 'url', max: 2048 },
@@ -92,6 +97,7 @@ const configurations: Record<string, {
       { ...slugField, max: 250 },
       { key: 'authorName', label: 'Author name', required: true, max: 150 },
       { key: 'categoryId', label: 'Category', type: 'select', source: 'blog/categories' },
+      { key: 'coverImageId', label: 'Cover image', type: 'image' },
       { key: 'excerpt', label: 'Excerpt', type: 'textarea', max: 500 },
       { key: 'content', label: 'Blog content', type: 'textarea', required: true, max: 100000 },
       featured,
@@ -160,6 +166,9 @@ export default function ContentManager({ path, permissions, request }: Props) {
   const [search, setSearch] = useState('');
   const [sectionPage, setSectionPage] = useState<RecordData | null>(null);
   const [revisionRecord, setRevisionRecord] = useState<RecordData | null>(null);
+  const [formImage, setFormImage] = useState<ImageAsset | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<PreviewData | null>(null);
 
   const can = (permission: string) => permissions.includes(permission);
 
@@ -208,6 +217,7 @@ export default function ContentManager({ path, permissions, request }: Props) {
         (field.type === 'checkbox' ? false : '');
     });
 
+    setFormImage(record?.photo ?? record?.coverImage ?? null);
     setForm(values);
     setEditing(record?.id ?? null);
     setShowForm(true);
@@ -233,6 +243,7 @@ export default function ContentManager({ path, permissions, request }: Props) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (uploading || busy) return;
     setBusy(true);
     setError('');
     setSuccess('');
@@ -250,7 +261,7 @@ export default function ContentManager({ path, permissions, request }: Props) {
         } else if (value !== '' && value !== undefined && value !== null) {
           payload[field.key] = String(value).trim();
         } else if (editing) {
-          if (field.source || field.type === 'url') {
+          if (field.source || field.type === 'url' || field.type === 'image') {
             payload[field.key] = null;
           } else if (!field.required) {
             payload[field.key] = '';
@@ -272,6 +283,38 @@ export default function ContentManager({ path, permissions, request }: Props) {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function openPreview(record?: RecordData) {
+    if (!config.entity || busy || uploading) return;
+    setBusy(true);
+    setError('');
+    try {
+      const data: RecordData = record
+        ? { ...record, ...(await request(path + '/' + record.id)) }
+        : { ...form };
+      if (path === 'team') {
+        if (!record) {
+          data.photo = formImage;
+          data.designation = choices.designations?.find(item => item.id === form.designationId);
+          data.department = choices.departments?.find(item => item.id === form.departmentId);
+        }
+        setPreview({ kind: 'team', data });
+      } else if (path === 'blog/posts') {
+        if (!record) {
+          data.coverImage = formImage;
+          data.category = choices['blog/categories']?.find(item => item.id === form.categoryId);
+        }
+        setPreview({ kind: 'blog', data });
+      } else {
+        const pageId = record?.id || editing;
+        data.sections = pageId ? await request('pages/' + pageId + '/sections') : [];
+        if (!Array.isArray(data.sections)) throw new Error('Unexpected sections response.');
+        setPreview({ kind: 'page', data });
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Preview failed.');
+    } finally { setBusy(false); }
   }
 
   async function publishAction(record: RecordData, action: string) {
@@ -300,6 +343,7 @@ export default function ContentManager({ path, permissions, request }: Props) {
       <SectionManager
         pageId={sectionPage.id}
         pageTitle={sectionPage.title}
+        pageDescription={sectionPage.description}
         permissions={permissions}
         request={request}
         onClose={() => {
@@ -351,7 +395,12 @@ export default function ContentManager({ path, permissions, request }: Props) {
           <h2>{editing ? 'Edit' : 'Add'} {config.singular}</h2>
 
           <div className="cms-form-grid">
-            {config.fields.map(field => (
+            {config.fields.map(field => field.type === 'image' ? (
+              <InlineImage key={field.key} label={field.label} asset={formImage}
+                assetId={form[field.key] || undefined} permissions={permissions} request={request}
+                disabled={busy} onBusyChange={setUploading}
+                onChange={asset => { setFormImage(asset); change(field.key, asset?.id ?? ''); }} />
+            ) : (
               <label key={field.key}
                 className={field.type === 'textarea' ? 'cms-field cms-wide' : 'cms-field'}>
 
@@ -406,10 +455,13 @@ export default function ContentManager({ path, permissions, request }: Props) {
           </div>
 
           <div className="cms-actions">
-            <button type="button" className="cms-secondary" disabled={busy}
+            <button type="button" className="cms-secondary" disabled={busy || uploading}
               onClick={() => setShowForm(false)}>Cancel</button>
 
-            <button type="submit" className="cms-primary" disabled={busy}>
+            {config.entity && <button type="button" className="cms-secondary" disabled={busy || uploading}
+              onClick={() => openPreview()}>Preview changes</button>}
+
+            <button type="submit" className="cms-primary" disabled={busy || uploading}>
               {busy ? 'Saving...' : config.entity ? 'Save draft' : 'Save record'}
             </button>
           </div>
@@ -440,6 +492,8 @@ export default function ContentManager({ path, permissions, request }: Props) {
           </div>
 
           <div className="cms-actions">
+            {config.entity && <button className="cms-secondary" disabled={busy || showForm}
+              onClick={() => openPreview(record)}>Preview</button>}
             {path === 'pages' && (
               <button className="cms-secondary"
                 disabled={busy || showForm}
@@ -483,6 +537,7 @@ export default function ContentManager({ path, permissions, request }: Props) {
           </div>
         </div>
       ))}
+      {preview && <DraftPreview preview={preview} onClose={() => setPreview(null)} />}
     </div>
   );
 }

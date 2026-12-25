@@ -1,0 +1,74 @@
+﻿import { useEffect, useState } from 'react';
+
+type CmsCategory = { name: string; slug: string };
+export type PublicTeam = {
+  id: string; slug: string; fullName: string; founderStatus?: string;
+  designation?: string | null; department?: string | null; shortBio?: string | null;
+  biography?: unknown; photoUrl?: string | null; linkedInUrl?: string | null;
+  websiteUrl?: string | null; isFeatured?: boolean; sortOrder?: number;
+  seoTitle?: string | null; seoDescription?: string | null; publishedAt?: string;
+};
+export type PublicBlog = {
+  id: string; slug: string; title: string; excerpt?: string | null; content?: unknown;
+  authorName?: string; category?: CmsCategory | null; coverImageUrl?: string | null;
+  isFeatured?: boolean; publishedAt?: string; seoTitle?: string | null;
+  seoDescription?: string | null; canonicalUrl?: string | null;
+};
+export type PublicPage = {
+  id: string; slug: string; title: string; description?: string | null; sections?: Record<string, unknown>[];
+  seoTitle?: string | null; seoDescription?: string | null; canonicalUrl?: string | null; isIndexable?: boolean;
+};
+
+export const validSlug = (value: unknown): value is string =>
+  typeof value === 'string' && value.length <= 250 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+
+export const safeImage = (value: unknown) => {
+  if (typeof value !== 'string') return '';
+  try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; }
+  catch { return ''; }
+};
+
+export class PublicCmsError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+export async function fetchPublic<T>(route: string, signal?: AbortSignal): Promise<T> {
+  const configured = String(import.meta.env.VITE_CMS_API_URL ?? '').trim().replace(/\/+$/, '');
+  const base = configured || (import.meta.env.DEV ? 'http://127.0.0.1:3100/api/v1' : '');
+  if (!base) throw new PublicCmsError(503, 'CMS not configured');
+  const url = new URL(base + '/public/' + route, window.location.origin);
+  if (url.protocol !== 'https:' && !(import.meta.env.DEV && ['localhost','127.0.0.1'].includes(url.hostname))) {
+    throw new PublicCmsError(503, 'CMS requires HTTPS');
+  }
+  const res = await fetch(url, { signal: signal ?? null, credentials: 'omit', cache: 'no-cache', headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new PublicCmsError(res.status, 'CMS request failed');
+  return res.json() as Promise<T>;
+}
+
+export function usePublic<T>(route: string) {
+  const [state, setState] = useState<{ data: T | null; loading: boolean; error: number | null }>({ data: null, loading: true, error: null });
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let current = true;
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    setState({ data: null, loading: true, error: null });
+    fetchPublic<T>(route, controller.signal).then(data => {
+      if (current) setState({ data, loading: false, error: null });
+    }).catch(error => {
+      if (current) setState({ data: null, loading: false, error: error instanceof PublicCmsError ? error.status : 503 });
+    }).finally(() => window.clearTimeout(timer));
+    return () => { current = false; controller.abort(); window.clearTimeout(timer); };
+  }, [route, retry]);
+  return { ...state, reload: () => setRetry(n => n + 1) };
+}
+
+export function teamRecords(data: unknown): PublicTeam[] {
+  return Array.isArray(data) ? data.filter((x): x is PublicTeam => x && validSlug(x.slug) && typeof x.fullName === 'string')
+    .sort((a,b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.fullName.localeCompare(b.fullName)) : [];
+}
+export function blogRecords(data: unknown): PublicBlog[] {
+  return Array.isArray(data) ? data.filter((x): x is PublicBlog => x && validSlug(x.slug) && typeof x.title === 'string')
+    .sort((a,b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)) : [];
+}
+

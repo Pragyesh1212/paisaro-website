@@ -11,7 +11,8 @@ import { PaisaroAI } from './sections/PaisaroAI';
 import { Privacy } from './sections/Privacy';
 import { BuiltForIndia } from './sections/BuiltForIndia';
 import { FutureVision } from './sections/FutureVision';
-import { Founder } from './sections/Founder';
+import { TeamSection, BlogSection, HomeCmsSections } from './sections/PublicCmsSections';
+import PublicCmsPage from './pages/PublicCmsPage';
 import { FAQ } from './sections/FAQ';
 import { EarlyAccess } from './sections/EarlyAccess';
 
@@ -22,6 +23,10 @@ export default function App() {
   const { scrollYProgress } = useScroll();
   const pathname =
     window.location.pathname.replace(/\/+$/, '') || '/';
+
+  if (/^\/(team|blog|pages)(\/|$)/.test(pathname)) {
+    return <PublicCmsPage pathname={pathname} />;
+  }
 
   if (pathname === '/privacy') {
     return <PrivacyPolicy />;
@@ -55,7 +60,9 @@ export default function App() {
           <Privacy />
           <BuiltForIndia />
           <FutureVision />
-          <Founder />
+          <TeamSection />
+          <HomeCmsSections />
+          <BlogSection />
           <FAQ />
           <EarlyAccess />
         </main>

@@ -358,3 +358,23 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Inline CMS image upload and authenticated preview */
+.cms-image-field { display: grid; gap: 8px; font-size: 14px; }
+.cms-image-box { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; border: 1px solid #dce4dc; border-radius: 10px; padding: 14px; background: white; }
+.cms-image-box > img, .cms-image-placeholder { width: 160px; height: 120px; border-radius: 8px; object-fit: cover; }
+.cms-image-placeholder { display: grid; place-items: center; background: #edf3ed; color: #63756b; text-align: center; font-size: 12px; }
+.cms-image-controls { flex: 1; min-width: 160px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cms-image-controls label, .cms-image-controls input:not([type=file]), .cms-image-controls p { width: 100%; }
+.cms-image-controls input:not([type=file]) { padding: 9px; border: 1px solid #cbd8ce; border-radius: 8px; }
+.cms-preview-dialog { position: fixed; inset: 0; margin: auto; width: min(1100px, 95vw); max-width: 95vw; max-height: 92dvh; border: 1px solid #cbd8ce; border-radius: 10px; padding: 0; color: #173b2c; background: #f7f6f0; overflow: auto; }
+.cms-preview-dialog::backdrop { background: #102d23a6; }
+.cms-preview-header { position: sticky; top: 0; z-index: 1; background: white; border-bottom: 1px solid #dce4dc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 16px 20px; }
+.cms-preview-header h2 { font-size: 19px; font-weight: 700; }
+.cms-preview-header button[aria-pressed=true] { background: #e4eee5; border-color: #174b36; }
+.cms-preview-scroll { padding: 20px; background: #e6ebe5; }
+.cms-preview-viewport { width: 100%; margin: auto; background: #f6f8f4; border: 1px solid #dce4dc; border-radius: 10px; overflow: hidden; container-type: inline-size; }
+.cms-preview-mobile { max-width: 390px; }
+.cms-site-brand { display: flex; align-items: center; gap: 8px; padding: 14px 20px; background: white; border-bottom: 1px solid #dce4dc; font-size: 19px; font-weight: 700; }
+.cms-site-brand img { width: 32px; height: 32px; object-fit: contain; }
+@media (max-width: 600px) { .cms-preview-scroll { padding: 8px; } .cms-preview-header { padding: 12px; } }

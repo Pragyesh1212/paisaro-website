@@ -33,14 +33,15 @@ function Studio() {
 
   async function load(path: string, method = 'GET', body?: unknown) {
     const token = await getAccessTokenSilently();
+    const isMultipart = body instanceof FormData;
 
     const response = await fetch(`${api}/admin/${path}`, {
       method,
     headers: {
       Authorization: `Bearer ${token}`,
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(body !== undefined && !isMultipart ? { 'Content-Type': 'application/json' } : {}),
     },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    ...(body !== undefined ? { body: isMultipart ? body as FormData : JSON.stringify(body) } : {}),
     });
 
     if (!response.ok) {

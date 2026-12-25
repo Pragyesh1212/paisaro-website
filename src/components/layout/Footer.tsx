@@ -12,7 +12,7 @@ export const Footer: React.FC = () => {
           {/* Brand column */}
           <div className="lg:col-span-5 space-y-5">
             <a
-              href="#top"
+              href="/#top"
               aria-label="Back to top"
               className="inline-block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8F47C]"
             >
@@ -42,7 +42,7 @@ export const Footer: React.FC = () => {
               <ul className="mt-4 space-y-2.5 text-sm text-[#E4EFEA]">
                 <li>
                   <a
-                    href="#features"
+                    href="/#features"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     Features
@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#safe-to-spend"
+                    href="/#safe-to-spend"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     Safe-to-Spend Calculator
@@ -58,7 +58,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#product-preview"
+                    href="/#product-preview"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     App Preview
@@ -66,7 +66,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#how-it-works"
+                    href="/#how-it-works"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     How it works
@@ -74,7 +74,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#paisaro-ai"
+                    href="/#paisaro-ai"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     Paisaro AI Concept
@@ -87,10 +87,12 @@ export const Footer: React.FC = () => {
               <h2 className="font-display text-sm font-bold text-white">About &amp; Trust</h2>
               <ul className="mt-4 space-y-2.5 text-sm text-[#E4EFEA]">
                 <li><a href="/about/" className="inline-block py-1 hover:text-[#B8F47C] transition-colors">About Paisaro</a></li>
+                <li><a href="/team" className="inline-block py-1 hover:text-[#B8F47C] transition-colors">Team &amp; Leadership</a></li>
+                <li><a href="/blog" className="inline-block py-1 hover:text-[#B8F47C] transition-colors">Blog</a></li>
                 <li><a href="/founder/" className="inline-block py-1 hover:text-[#B8F47C] transition-colors">Meet the founder</a></li>
                 <li>
                   <a
-                    href="#why-paisaro"
+                    href="/#why-paisaro"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     Why Paisaro
@@ -98,7 +100,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#privacy"
+                    href="/#privacy"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     Privacy Principles
@@ -106,7 +108,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#built-for-india"
+                    href="/#built-for-india"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     Built for India
@@ -114,7 +116,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#vision"
+                    href="/#vision"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     Future Vision
@@ -122,7 +124,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <a
-                    href="#faq"
+                    href="/#faq"
                     className="inline-block py-1 hover:text-[#B8F47C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                   >
                     FAQ
@@ -160,7 +162,7 @@ export const Footer: React.FC = () => {
                   <a href="mailto:privacy@paisaro.co.in" className="block break-all hover:text-[#B8F47C] hover:underline">privacy@paisaro.co.in</a>
                 </div>
                 <a
-                  href="#early-access"
+                  href="/#early-access"
                   className="inline-flex items-center py-1 text-xs font-semibold text-[#B8F47C] hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F47C] rounded"
                 >
                   Join the waitlist →
