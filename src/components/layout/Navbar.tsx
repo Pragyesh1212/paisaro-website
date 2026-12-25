@@ -1,3 +1,4 @@
+import { useIsHomepagePreview } from '../content/HomeCopyContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
@@ -15,7 +16,8 @@ const extendedNavItems = [
 
 export const Navbar: React.FC = () => {
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
-  const onHome = pathname === '/';
+  const isPreview = useIsHomepagePreview();
+  const onHome = pathname === '/' || isPreview;
   const siteHref = (href: string) => !onHome && href.startsWith('#') ? '/' + href : href;
   const isCurrent = (id: string) => (!onHome && id === 'team' && pathname.startsWith('/team')) || (!onHome && id === 'blog' && pathname.startsWith('/blog'));
   const scrolled = useScrolled(16);

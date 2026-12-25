@@ -21,7 +21,6 @@ import { PrivacyPolicy } from './pages/legal/PrivacyPolicy';
 import { TermsOfUse } from './pages/legal/TermsOfUse';
 
 export default function App() {
-  const { scrollYProgress } = useScroll();
   const pathname =
     window.location.pathname.replace(/\/+$/, '') || '/';
 
@@ -37,8 +36,14 @@ export default function App() {
     return <TermsOfUse />;
   }
 
+  return <HomeCopyProvider><HomepageLayout /></HomeCopyProvider>;
+}
+
+// Shared by the public route and the private, in-memory draft preview.
+export function HomepageLayout() {
+  const { scrollYProgress } = useScroll();
   return (
-    <HomeCopyProvider><MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F6F8F4] text-[#101C16]">
         <a
           href="#main-content"
@@ -70,6 +75,6 @@ export default function App() {
 
         <Footer />
       </div>
-    </MotionConfig></HomeCopyProvider>
+    </MotionConfig>
   );
 }

@@ -1,4 +1,4 @@
-import { useHomeCopy } from '../components/content/HomeCopyContext';
+import { useHomeCopy, useIsHomepagePreview } from '../components/content/HomeCopyContext';
 import { trackEvent } from '../services/analytics';
 import React, { useRef, useState } from 'react';
 import {
@@ -22,6 +22,7 @@ const TURNSTILE_SITE_KEY = (
 
 export const EarlyAccess: React.FC = () => {
   const copy = useHomeCopy('early-access');
+  const isPreview = useIsHomepagePreview();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
@@ -88,7 +89,7 @@ export const EarlyAccess: React.FC = () => {
   ) => {
     e.preventDefault();
 
-    if (submittingRef.current) return;
+    if (isPreview || submittingRef.current) return;
 
     setFormError(null);
 
@@ -414,7 +415,9 @@ export const EarlyAccess: React.FC = () => {
                       </label>
                       {/* Cloudflare security verification */}
                       <div className="space-y-2">
-                        {TURNSTILE_SITE_KEY ? (
+                        {isPreview ? (
+                          <p className="rounded-xl border border-[#DCE4DC] bg-[#F6F8F4] p-3 text-xs text-[#103E30]">Security verification is disabled in draft preview.</p>
+                        ) : TURNSTILE_SITE_KEY ? (
                           <Turnstile
                             ref={turnstileRef}
                             siteKey={TURNSTILE_SITE_KEY}
@@ -573,7 +576,7 @@ export const EarlyAccess: React.FC = () => {
                       {/* Submit button */}
                       <button
                         type="submit"
-                        disabled={isSubmitting ||
+                        disabled={isPreview || isSubmitting ||
                           !turnstileToken ||
                           !TURNSTILE_SITE_KEY
                         }

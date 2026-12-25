@@ -1,5 +1,8 @@
+import HomepageVisualPreview from './HomepageVisualPreview';
+import { createHomePreview } from '../components/content/homePreview';
+import type { HomePreviewSnapshot } from '../components/content/homePreview';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Home, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, Check, Eye, Home, RotateCcw } from 'lucide-react';
 import { HOME_SECTIONS, LAYOUT_TYPE, layoutKey, resolveCopy, defaultCopy, copyEnvelope, isLayoutSection } from '../components/content/homeCopy';
 import type { HomeSection } from '../components/content/homeCopy';
 import type { CmsRequest } from './InlineImage';
@@ -18,7 +21,7 @@ export default function HomepageManager({permissions,request,onEditingChange}:{p
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
-  const [preview,setPreview]=useState(false);
+  const [preview,setPreview]=useState<HomePreviewSnapshot|null>(null);
   const can=(code:string)=>permissions.includes(code);
   const existing=sections.find(s=>s.sectionKey===layoutKey(selected.id));
   const incompatible=Boolean(existing&&(!isLayoutSection(existing)||!existing.content||typeof existing.content!=='object'||(existing.content as {version?:unknown}).version!==1));
@@ -51,7 +54,12 @@ export default function HomepageManager({permissions,request,onEditingChange}:{p
   }
   function select(section:HomeSection){
     if(dirty&&!window.confirm('Discard unsaved changes to this section?'))return;
-    setSelected(section);setValues(resolveCopy(section,sections));setPreview(false);setError('');setNotice('');
+    setSelected(section);setValues(resolveCopy(section,sections));setPreview(null);setError('');setNotice('');
+  }
+  function openPreview(){
+    setError('');
+    try{setPreview(createHomePreview(page?.id||'local-homepage',sections,selected,dirty?values:undefined));}
+    catch(e){setError(e instanceof Error?e.message:'Unable to prepare the preview.');}
   }
   const workflow=page?.status==='DRAFT'&&can('content.review')?['review','Submit for review']:page?.status==='IN_REVIEW'&&can('content.approve')?['approve','Approve homepage']:page?.status==='APPROVED'&&can('content.publish')?['publish','Publish homepage']:null;
   return <div className="cms-home-manager">
@@ -61,6 +69,7 @@ export default function HomepageManager({permissions,request,onEditingChange}:{p
       <div><div className="cms-home-title"><Home size={20}/><h2>Homepage</h2>{page&&<StatusPill status={page.status}/>}</div>
         <p className="cms-muted">{page?.publishedAt?'Last published '+formatDate(page.publishedAt):'The original website copy remains visible until overrides are published.'}</p></div>
       <div className="cms-actions">
+        <button type="button" className="cms-secondary" disabled={!loaded||busy} onClick={openPreview}><Eye size={16}/> Preview homepage</button>
         <a className="cms-secondary" href="/" target="_blank" rel="noopener noreferrer">View live homepage <ArrowUpRight size={15}/></a>
         {loaded&&!page&&can('pages.create')&&<button disabled={busy} className="cms-primary" onClick={()=>void perform(async()=>{await request('pages','POST',{title:'Homepage',slug:'home'});await reload();setNotice('Homepage draft created.');})}>Enable homepage editing</button>}
         {workflow&&<button className="cms-primary" disabled={busy||dirty||!loaded} onClick={()=>{if(!page||!window.confirm(workflow[1]+'? This applies to the entire home page, including other saved sections.'))return;void perform(async()=>{await request('publishing/'+page.id+'/'+workflow[0],'POST',{entityType:'WEBSITE_PAGE'});await reload();setNotice('Homepage publishing status updated.');});}}>{workflow[1]}</button>}
@@ -85,13 +94,14 @@ export default function HomepageManager({permissions,request,onEditingChange}:{p
             <div className="cms-home-fields">{selected.fields.map(f=><label className="cms-home-field" key={f.key}><span>{f.label}</span>{f.maxLength>300?<textarea rows={4} required disabled={!editable||busy} maxLength={f.maxLength} value={values[f.key]??''} onChange={e=>setValues(v=>({...v,[f.key]:e.target.value}))}/>:<input required disabled={!editable||busy} maxLength={f.maxLength} value={values[f.key]??''} onChange={e=>setValues(v=>({...v,[f.key]:e.target.value}))}/>}<small>{(values[f.key]??'').length} / {f.maxLength}</small></label>)}</div>
             <div className="cms-home-actions cms-actions">
               <button type="button" className="cms-secondary" disabled={!editable||busy} onClick={()=>setValues(defaultCopy(selected))}><RotateCcw size={15}/> Reset to original</button>
-              <button type="button" className="cms-secondary" aria-expanded={preview} onClick={()=>setPreview(p=>!p)}>{preview?'Close copy preview':'Preview copy'}</button>
+              <button type="button" className="cms-secondary" disabled={busy} onClick={openPreview}><Eye size={16}/> Preview changes</button>
               <button type="submit" className="cms-primary" disabled={!editable||busy||!dirty}><Check size={16}/> Save draft</button>
             </div>
           </form>
-          {preview&&<div className="cms-home-copy-preview"><h3>Draft copy preview</h3><p className="cms-muted">Text only · not the full website layout</p>{selected.fields.map(f=><div key={f.key}><small>{f.label}</small><p>{values[f.key]}</p></div>)}</div>}
+
         </section>
       </div>
     </>}
+    {preview&&<HomepageVisualPreview snapshot={preview} onClose={()=>setPreview(null)}/>}
   </div>;
 }
