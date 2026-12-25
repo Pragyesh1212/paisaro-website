@@ -1,3 +1,5 @@
+import RichTextEditor from './RichTextEditor';
+import { decodeRich, hasRichContent } from '../components/content/richText';
 import { ArrowLeft, Plus, Search, Pencil, Eye, MoreHorizontal, History, Layers, FileText, Send, Check, Globe2, X, RefreshCw } from 'lucide-react';
 import { RecordAvatar, StatusPill, recordName, recordStatus, formatDate } from './StudioUI';
 import SectionManager from './SectionManager';
@@ -253,6 +255,11 @@ export default function ContentManager({ path, permissions, request, onEditingCh
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (uploading || busy) return;
+    if (path === 'blog/posts') {
+      const content = typeof form.content === 'string' ? form.content : '';
+      const blocks = decodeRich(content);
+      if (!(blocks ? hasRichContent(blocks) : content.trim())) { setError('Blog content is required. Add at least one non-empty block.'); return; }
+    }
     setBusy(true);
     setError('');
     setSuccess('');
@@ -385,10 +392,13 @@ export default function ContentManager({ path, permissions, request, onEditingCh
   const seoFields = config.fields.filter(f => f.key.startsWith('seo') || f.key === 'canonicalUrl');
   const settingsFields = config.fields.filter(f => settingsKeys.has(f.key));
   const mainFields = config.fields.filter(f => !settingsFields.includes(f) && !seoFields.includes(f));
-  const renderField = (field: Field) => field.type === 'image' ? (
+  const renderField = (field: Field) => ['content','biography'].includes(field.key) ? (
+              <RichTextEditor key={field.key} label={field.label} required={Boolean(field.required)} max={field.max ?? 100000} value={form[field.key]}
+                disabled={busy || uploading} onChange={value => change(field.key,value)} onBusyChange={setUploading} request={request} permissions={permissions}/>
+            ) : field.type === 'image' ? (
               <InlineImage key={field.key} label={field.label} asset={formImage}
                 assetId={form[field.key] || undefined} permissions={permissions} request={request}
-                disabled={busy} onBusyChange={setUploading}
+                disabled={busy || uploading} onBusyChange={setUploading}
                 onChange={asset => { setFormImage(asset); change(field.key, asset?.id ?? ''); }} />
             ) : (
               <label key={field.key}

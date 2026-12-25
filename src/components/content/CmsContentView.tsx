@@ -1,6 +1,7 @@
+import { RichContent } from './RichContent';
 import './cms-content.css';
 // Shared presentation component for authenticated previews and public CMS routes.
-// All editorial content is rendered as text, never as executable HTML.
+// Rich content is rendered as validated React elements, never executable editor HTML.
 type Data = Record<string, any>;
 
 function asText(value: unknown): string {
@@ -43,7 +44,7 @@ export function CmsContentView({ kind, data, interactive = false, hidePageTitle 
         {(role || founder) && <p className="cms-site-role">{[role, founder && founder !== role ? founder : ''].filter(Boolean).join(' · ')}</p>}
         {department && <p>{department}</p>}
         <p>{asText(data.shortBio)}</p>
-        <div className="cms-site-body">{asText(data.biography)}</div>
+        <RichContent value={data.biography} legacyText={asText(data.biography)} interactive={interactive}/>
         {webUrl(data.linkedInUrl) && (interactive ? <a className="cms-site-link" href={webUrl(data.linkedInUrl)} target="_blank" rel="noopener noreferrer">LinkedIn</a> : <span className="cms-site-link">LinkedIn</span>)}
         {webUrl(data.websiteUrl) && (interactive ? <a className="cms-site-link" href={webUrl(data.websiteUrl)} target="_blank" rel="noopener noreferrer">Website</a> : <span className="cms-site-link">Website</span>)}
       </div>
@@ -57,7 +58,7 @@ export function CmsContentView({ kind, data, interactive = false, hidePageTitle 
       {data.authorName && <p className="cms-site-role">By {data.authorName}</p>}
       {data.excerpt && <p className="cms-site-intro">{asText(data.excerpt)}</p>}
       {image && <img className="cms-site-cover" src={image} alt={data.coverImage?.altText || ''} />}
-      <div className="cms-site-body">{asText(data.content)}</div>
+      <RichContent value={data.content} legacyText={asText(data.content)} interactive={interactive}/>
     </article>;
   }
   const sections: Data[] = Array.isArray(data.sections) ? [...data.sections] : [];
