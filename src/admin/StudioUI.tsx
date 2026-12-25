@@ -1,7 +1,7 @@
-import { House, FileText, Globe2, UsersRound, Building2, BriefcaseBusiness, FolderTree, Tags, File, Image as ImageIcon, CheckCircle2, Clock3, CircleDot, Archive, CircleOff } from 'lucide-react';
+import { House, FileText, Globe2, UsersRound, Building2, BriefcaseBusiness, FolderTree, Tags, File, Image as ImageIcon, CheckCircle2, Clock3, CircleDot, Archive, CircleOff, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-export const studioModules: { name: string; short: string; path: string; permission: string; icon: LucideIcon; group: 'Content' | 'Organisation' | 'Classification'; description: string }[] = [
+export const studioModules: { name: string; short: string; path: string; permission: string; icon: LucideIcon; group: 'Content' | 'Organisation' | 'Classification' | 'Access'; description: string }[] = [
   { name: 'Homepage', short: 'Homepage', path: 'homepage-layout', permission: 'pages', icon: House, group: 'Content', description: 'Edit the copy of your existing landing page.' },
   { name: 'Blog Posts', short: 'Articles', path: 'blog/posts', permission: 'blogs', icon: FileText, group: 'Content', description: 'Create articles and manage publishing.' },
   { name: 'Website Pages', short: 'Pages', path: 'pages', permission: 'pages', icon: Globe2, group: 'Content', description: 'Manage your website pages and sections.' },
@@ -10,6 +10,7 @@ export const studioModules: { name: string; short: string; path: string; permiss
   { name: 'Designations', short: 'Designations', path: 'designations', permission: 'team', icon: BriefcaseBusiness, group: 'Organisation', description: 'Manage roles and job titles.' },
   { name: 'Blog Categories', short: 'Categories', path: 'blog/categories', permission: 'blogs', icon: FolderTree, group: 'Classification', description: 'Organise articles by topic.' },
   { name: 'Blog Tags', short: 'Tags', path: 'blog/tags', permission: 'blogs', icon: Tags, group: 'Classification', description: 'Manage article tags.' },
+  { name:'Administrators', short:'Administrators', path:'access', permission:'admins', icon:ShieldCheck, group:'Access', description:'Manage administrator access and invitations.' },
 ];
 export type StudioModule = typeof studioModules[number];
 export type StudioRecord = Record<string, any>;
@@ -37,6 +38,9 @@ const statusMeta: Record<string, { label: string; icon: LucideIcon; tone: string
   ACTIVE: { label:'Active', icon: CheckCircle2, tone:'green' },
   INACTIVE: { label:'Inactive', icon: CircleOff, tone:'neutral' },
   ARCHIVED: { label:'Archived', icon: Archive, tone:'neutral' },
+  PENDING: { label:'Pending', icon:Clock3, tone:'amber' },
+  ACCEPTED: { label:'Accepted', icon:CheckCircle2, tone:'green' },
+  SUSPENDED: { label:'Suspended', icon:CircleOff, tone:'amber' },
   SCHEDULED: { label:'Scheduled', icon: Clock3, tone:'blue' },
 };
 export function StatusPill({ status }: { status: string }) {
