@@ -1,3 +1,4 @@
+import HomepageManager from './HomepageManager';
 import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, ChevronRight, LayoutDashboard, LogOut, Menu, ShieldCheck, X, LockKeyhole, LoaderCircle } from 'lucide-react';
@@ -91,7 +92,7 @@ function Studio() {
       <header className="cms-topbar"><div className="cms-breadcrumb"><button className="cms-menu-trigger" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(true)}><Menu size={22}/></button><button onClick={()=>openModule('')}>Workspace</button><ChevronRight size={15}/><strong>{current?.name||'Overview'}</strong></div><div className="cms-topbar-right"><span className="cms-secure-label"><ShieldCheck size={16}/> Admin workspace</span><a href="/" target="_blank" rel="noopener noreferrer" className="cms-secondary cms-site-button">View website <ArrowUpRight size={15}/></a></div></header>
       <main className="cms-main" id="cms-main">
         {error&&<p className="cms-error" role="alert">{error}</p>}
-        {!selected?<StudioDashboard name={admin.fullName} modules={modules} request={load} onOpen={openModule}/>:current?<><div className="cms-page-heading"><div><h1>{current.name}</h1><p>{current.description}</p></div></div><ContentManager key={selected} path={selected} permissions={admin.permissions||[]} request={load} onEditingChange={setDirty}/></>:<p className="cms-error">You do not have access to this collection.</p>}
+        {!selected?<StudioDashboard name={admin.fullName} modules={modules} request={load} onOpen={openModule}/>:current?<><div className="cms-page-heading"><div><h1>{current.name}</h1><p>{current.description}</p></div></div>{selected==='homepage-layout'?<HomepageManager permissions={admin.permissions||[]} request={load} onEditingChange={setDirty}/>:<ContentManager key={selected} path={selected} permissions={admin.permissions||[]} request={load} onEditingChange={setDirty}/>}</>:<p className="cms-error">You do not have access to this collection.</p>}
       </main>
     </div>
   </div>;

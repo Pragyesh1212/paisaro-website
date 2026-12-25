@@ -1,3 +1,4 @@
+import { isLayoutSection } from './homeCopy';
 import { RichContent } from './RichContent';
 import './cms-content.css';
 // Shared presentation component for authenticated previews and public CMS routes.
@@ -66,7 +67,7 @@ export function CmsContentView({ kind, data, interactive = false, hidePageTitle 
   return <article className="cms-site-content cms-site-page">
     {!hidePageTitle && <h1>{data.title || 'Page title'}</h1>}
     {!hidePageTitle && data.description && <p className="cms-site-intro">{asText(data.description)}</p>}
-    {sections.filter(s => s.isVisible !== false).map((s, i) => {
+    {sections.filter(s => s.isVisible !== false && !isLayoutSection(s)).map((s, i) => {
       const c = s.content && typeof s.content === 'object' ? s.content : {};
       const image = webUrl(c.imageUrl);
       const heading = asText(c.heading || s.title);

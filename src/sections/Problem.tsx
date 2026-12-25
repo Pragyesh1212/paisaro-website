@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import React from 'react';
 import { ArrowRight, Coffee, CreditCard, Landmark, ReceiptText, TrainFront, Wallet } from 'lucide-react';
 import { Reveal } from '../components/common/MotionPrimitives';
@@ -5,6 +6,7 @@ import { DEMO_ACCOUNTS } from '../data/paisaroData';
 import { formatINR } from '../utils/currency';
 
 export const Problem: React.FC = () => {
+  const copy = useHomeCopy('problem');
   return (
     <section
       id="why-paisaro"
@@ -13,19 +15,12 @@ export const Problem: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">
-            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">
-              Everyday financial friction
-            </p>
-            <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">
-              Money shouldn&apos;t be complicated.
-            </h2>
+            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">{copy.eyebrow}</p>
+            <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">{copy.heading}</h2>
           </Reveal>
 
           <Reveal delay={0.04} className="lg:col-span-5">
-            <p className="text-base leading-relaxed text-[#4A5A51]">
-              From UPI payments and cash expenses to monthly bills and savings goals, managing
-              everyday money often feels like piecing together a puzzle every single week.
-            </p>
+            <p className="text-base leading-relaxed text-[#4A5A51]">{copy.intro}</p>
           </Reveal>
         </div>
 
@@ -37,13 +32,8 @@ export const Problem: React.FC = () => {
               <span className="font-display text-xs font-extrabold text-[#1B6B5C] tabular-nums">
                 01
               </span>
-              <h3 className="mt-3 font-display text-xl font-extrabold tracking-tight text-[#101C16]">
-                Where did my salary go?
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">
-                Small daily UPI scans and pocket cash spends disappear silently until half your
-                monthly balance feels unaccounted for.
-              </p>
+              <h3 className="mt-3 font-display text-xl font-extrabold tracking-tight text-[#101C16]">{copy.card1Title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">{copy.card1Text}</p>
             </div>
 
             {/* Mini transaction drip illustration */}
@@ -84,13 +74,8 @@ export const Problem: React.FC = () => {
               <span className="font-display text-xs font-extrabold text-[#1B6B5C] tabular-nums">
                 02
               </span>
-              <h3 className="mt-3 font-display text-xl font-extrabold tracking-tight text-[#101C16]">
-                Can I afford this before payday?
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">
-                Your bank balance looks healthy—until rent, electricity, and a forgotten renewal
-                claim most of it days later.
-              </p>
+              <h3 className="mt-3 font-display text-xl font-extrabold tracking-tight text-[#101C16]">{copy.card2Title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">{copy.card2Text}</p>
             </div>
 
             {/* Balance vs Hidden commitments visual */}
@@ -132,13 +117,8 @@ export const Problem: React.FC = () => {
               <span className="font-display text-xs font-extrabold text-[#1B6B5C] tabular-nums">
                 03
               </span>
-              <h3 className="mt-3 font-display text-xl font-extrabold tracking-tight text-[#101C16]">
-                How much am I actually saving?
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">
-                With money split across salary accounts, cash in your wallet, and credit cards, it
-                is hard to know your real net progress.
-              </p>
+              <h3 className="mt-3 font-display text-xl font-extrabold tracking-tight text-[#101C16]">{copy.card3Title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">{copy.card3Text}</p>
             </div>
 
             {/* Fragmented accounts visual (reconciled with centralized DEMO_ACCOUNTS) */}
@@ -178,12 +158,8 @@ export const Problem: React.FC = () => {
         <Reveal delay={0.1} className="mt-10 sm:mt-12">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between rounded-3xl bg-[#103E30] px-7 py-8 sm:px-10 sm:py-9 text-white">
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold tracking-[0.12em] text-[#B8F47C]">
-                From scattered numbers to one clear picture
-              </p>
-              <p className="font-display text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-white">
-                Paisaro brings clarity to your everyday money.
-              </p>
+              <p className="text-xs font-semibold tracking-[0.12em] text-[#B8F47C]">{copy.closingTitle}</p>
+              <p className="font-display text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-white">{copy.closingText}</p>
             </div>
             <a
               href="#features"

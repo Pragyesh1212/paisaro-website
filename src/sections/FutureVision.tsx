@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import React from 'react';
 import { Compass, MessageSquareText, Users } from 'lucide-react';
 import { Reveal } from '../components/common/MotionPrimitives';
@@ -7,6 +8,7 @@ import { PaisaroLogo } from '../components/common/PaisaroLogo';
 const FUTURE_ICONS = [MessageSquareText, Users, Compass];
 
 export const FutureVision: React.FC = () => {
+  const copy = useHomeCopy('vision');
   const primaryModule = ROADMAP_MODULES[0];
   const futureModules = ROADMAP_MODULES.slice(1);
 
@@ -18,18 +20,11 @@ export const FutureVision: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <Reveal className="lg:col-span-7">
-            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">
-              Long-term Paisaro ecosystem
-            </p>
-            <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">
-              Money is just the beginning.
-            </h2>
+            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">{copy.eyebrow}</p>
+            <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">{copy.heading}</h2>
           </Reveal>
           <Reveal delay={0.04} className="lg:col-span-5">
-            <p className="text-base leading-relaxed text-[#4A5A51]">
-              Our immediate focus is crafting a dependable personal money management app. Over
-              time, we envision Paisaro growing into a calm Personal Life Operating System.
-            </p>
+            <p className="text-base leading-relaxed text-[#4A5A51]">{copy.intro}</p>
           </Reveal>
         </div>
 

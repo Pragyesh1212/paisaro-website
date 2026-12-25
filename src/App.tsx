@@ -1,3 +1,4 @@
+import { HomeCopyProvider } from './components/content/HomeCopyContext';
 import { MotionConfig, motion, useScroll } from 'motion/react';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -37,7 +38,7 @@ export default function App() {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
+    <HomeCopyProvider><MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F6F8F4] text-[#101C16]">
         <a
           href="#main-content"
@@ -69,6 +70,6 @@ export default function App() {
 
         <Footer />
       </div>
-    </MotionConfig>
+    </MotionConfig></HomeCopyProvider>
   );
 }

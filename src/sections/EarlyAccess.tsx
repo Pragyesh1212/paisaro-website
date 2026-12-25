@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import { trackEvent } from '../services/analytics';
 import React, { useRef, useState } from 'react';
 import {
@@ -20,6 +21,7 @@ const TURNSTILE_SITE_KEY = (
 ).trim();
 
 export const EarlyAccess: React.FC = () => {
+  const copy = useHomeCopy('early-access');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
@@ -185,14 +187,9 @@ export const EarlyAccess: React.FC = () => {
                   Early access · Join the waitlist
                 </p>
 
-                <h2 className="font-display paisaro-section-title font-extrabold text-white">
-                  A better relationship with money starts today.
-                </h2>
+                <h2 className="font-display paisaro-section-title font-extrabold text-white">{copy.heading}</h2>
 
-                <p className="max-w-lg text-base leading-relaxed text-[#E4EFEA]">
-                  Be among the first to experience a simpler,
-                  smarter way to manage your money.
-                </p>
+                <p className="max-w-lg text-base leading-relaxed text-[#E4EFEA]">{copy.intro}</p>
 
                 <p className="text-xs leading-relaxed text-[#D6E6DF] max-w-md pt-2">
                   Join our early access community and be among

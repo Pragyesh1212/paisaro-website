@@ -1,19 +1,22 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import { ArrowDown, ArrowRight, ShieldCheck } from 'lucide-react';
 import { ImmersiveStage } from '../components/experience/ImmersiveStage';
 import { HeroPhoneMockup } from '../components/product-preview/HeroPhoneMockup';
 
-export const Hero = () => (
+export const Hero = () => {
+  const copy = useHomeCopy('hero');
+  return (
   <section id="top" className="premium-hero">
     <div className="premium-container">
       <div className="premium-hero-grid">
         <div className="premium-hero-copy">
-          <p className="premium-kicker"><span/> BUILT FOR EVERYDAY INDIA</p>
-          <h1>Make every<br/><em>paisa</em> count.</h1>
-          <p className="premium-hero-intro">A clearer picture of your money. A calmer way to live.</p>
-          <p className="premium-hero-description">Understand your spending, plan what comes next and build better financial habits — all in one intelligent money management app.</p>
+          <p className="premium-kicker"><span/> {copy.eyebrow}</p>
+          <h1>{copy.headline}<br/><em>{copy.accent}</em>{' '}{copy.ending}</h1>
+          <p className="premium-hero-intro">{copy.intro}</p>
+          <p className="premium-hero-description">{copy.description}</p>
           <div className="premium-hero-actions">
-            <a href="#early-access" className="premium-primary">Get early access <ArrowRight size={20}/></a>
-            <a href="#product-preview" className="premium-secondary">Explore the app <ArrowDown size={17}/></a>
+            <a href="#early-access" className="premium-primary">{copy.primary} <ArrowRight size={20}/></a>
+            <a href="#product-preview" className="premium-secondary">{copy.secondary} <ArrowDown size={17}/></a>
           </div>
           <p className="premium-hero-trust"><ShieldCheck size={17}/> Privacy-focused by design · Pre-launch preview</p>
         </div>
@@ -27,3 +30,4 @@ export const Hero = () => (
     </div>
   </section>
 );
+};

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { HOME_SECTIONS, defaultCopy, resolveCopy, layoutKey, LAYOUT_TYPE, isLayoutSection, copyEnvelope } from '../src/components/content/homeCopy.ts';
+const hero=HOME_SECTIONS[0]!;
+const entry=(fields:unknown)=>({sectionKey:layoutKey(hero.id),sectionType:LAYOUT_TYPE,content:{version:1,fields}});
+test('Homepage defaults remain available without a published CMS record',()=>assert.deepEqual(resolveCopy(hero,null),defaultCopy(hero)));
+test('Only known non-empty valid published fields override defaults',()=>{const copy=resolveCopy(hero,[entry({headline:'New headline',intro:' ',unknown:'ignored',accent:'x'.repeat(1000)})]);assert.equal(copy.headline,'New headline');assert.equal(copy.intro,defaultCopy(hero).intro);assert.equal(copy.accent,defaultCopy(hero).accent);assert.equal(copy.unknown,undefined);});
+test('Hidden and incompatible layout records fall back safely',()=>{for(const value of [{...entry({headline:'hidden'}),isVisible:false},{...entry({headline:'wrong type'}),sectionType:'text'}, {...entry({headline:'wrong version'}),content:{version:2,fields:{headline:'wrong'}}}])assert.deepEqual(resolveCopy(hero,[value]),defaultCopy(hero));});
+test('Layout records do not match ordinary custom sections',()=>{assert.equal(isLayoutSection(entry({})),true);assert.equal(isLayoutSection({sectionKey:'custom-hero',sectionType:'hero'}),false);});
+test('Duplicate reserved keys fall back rather than picking arbitrary values',()=>assert.deepEqual(resolveCopy(hero,[entry({headline:'One'}),entry({headline:'Two'})]),defaultCopy(hero)));
+test('Save stores only overrides and reset restores the original',()=>{const defaults=defaultCopy(hero);assert.deepEqual(copyEnvelope(hero,defaults),{version:1,fields:{}});assert.deepEqual(copyEnvelope(hero,{...defaults,headline:'Updated'}),{version:1,fields:{headline:'Updated'}});assert.throws(()=>copyEnvelope(hero,{...defaults,headline:' '}));});
+test('All homepage section identifiers and field keys are unique',()=>{assert.equal(new Set(HOME_SECTIONS.map(s=>s.id)).size,HOME_SECTIONS.length);for(const s of HOME_SECTIONS){assert.equal(new Set(s.fields.map(f=>f.key)).size,s.fields.length);assert.doesNotThrow(()=>copyEnvelope(s,defaultCopy(s)));}});

@@ -1,7 +1,8 @@
-import { FileText, Globe2, UsersRound, Building2, BriefcaseBusiness, FolderTree, Tags, File, Image as ImageIcon, CheckCircle2, Clock3, CircleDot, Archive, CircleOff } from 'lucide-react';
+import { House, FileText, Globe2, UsersRound, Building2, BriefcaseBusiness, FolderTree, Tags, File, Image as ImageIcon, CheckCircle2, Clock3, CircleDot, Archive, CircleOff } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export const studioModules: { name: string; short: string; path: string; permission: string; icon: LucideIcon; group: 'Content' | 'Organisation' | 'Classification'; description: string }[] = [
+  { name: 'Homepage', short: 'Homepage', path: 'homepage-layout', permission: 'pages', icon: House, group: 'Content', description: 'Edit the copy of your existing landing page.' },
   { name: 'Blog Posts', short: 'Articles', path: 'blog/posts', permission: 'blogs', icon: FileText, group: 'Content', description: 'Create articles and manage publishing.' },
   { name: 'Website Pages', short: 'Pages', path: 'pages', permission: 'pages', icon: Globe2, group: 'Content', description: 'Manage your website pages and sections.' },
   { name: 'Team & Leadership', short: 'Team members', path: 'team', permission: 'team', icon: UsersRound, group: 'Content', description: 'Manage team profiles and leadership.' },

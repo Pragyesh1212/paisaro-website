@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import React, { useState } from 'react';
 import { Home, ShoppingBag, ShoppingBasket, TrainFront } from 'lucide-react';
 import { Reveal } from '../components/common/MotionPrimitives';
@@ -25,6 +26,7 @@ function getExpenseIcon(iconKey: (typeof FEATURE_EXPENSE_FEED)[number]['iconKey'
 }
 
 export const Features: React.FC = () => {
+  const copy = useHomeCopy('features');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [selectedCalendarDay, setSelectedCalendarDay] = useState<number>(19);
 
@@ -43,15 +45,9 @@ export const Features: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <Reveal>
-            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">
-              Planned core capabilities · Pre-launch preview
-            </p>
-            <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">
-              Everything your money needs.
-            </h2>
-            <p className="mt-4 text-base sm:text-lg text-[#4A5A51]">
-              Less confusion. More clarity. Better decisions.
-            </p>
+            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">{copy.eyebrow}</p>
+            <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">{copy.heading}</h2>
+            <p className="mt-4 text-base sm:text-lg text-[#4A5A51]">{copy.intro}</p>
           </Reveal>
         </div>
 
@@ -62,13 +58,8 @@ export const Features: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="max-w-md">
                 <p className="text-xs font-semibold text-[#B8F47C]">Flagship planned feature</p>
-                <h3 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                  Know what you can spend
-                </h3>
-                <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#E4EFEA]">
-                  See a realistic daily spending allowance calculated after Paisaro reserves money
-                  for upcoming bills, card dues, emergency buffer, and monthly savings goals.
-                </p>
+                <h3 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{copy.card1Title}</h3>
+                <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[#E4EFEA]">{copy.card1Text}</p>
               </div>
               <a
                 href="#safe-to-spend"
@@ -175,12 +166,8 @@ export const Features: React.FC = () => {
           >
             <div>
               <p className="text-xs font-bold text-[#4A5A51]">Expense tracking · Planned</p>
-              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">
-                Track every paisa
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">
-                Realistic merchant categorization across food, rent, commute, and everyday shopping.
-              </p>
+              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card2Title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">{copy.card2Text}</p>
             </div>
 
             <div className="mt-7 divide-y divide-[#DCE4DC] border-t border-[#DCE4DC]">
@@ -217,13 +204,8 @@ export const Features: React.FC = () => {
           >
             <div>
               <p className="text-xs font-bold text-[#4A5A51]">Budget management · Planned</p>
-              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">
-                Budget without the stress
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">
-                Clear progress bars show category limits, current pace, and remaining allowance at
-                a glance.
-              </p>
+              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card3Title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">{copy.card3Text}</p>
             </div>
 
             <div className="mt-7 space-y-5">
@@ -272,13 +254,8 @@ export const Features: React.FC = () => {
           >
             <div>
               <p className="text-xs font-bold text-[#4A5A51]">Spending analytics · Planned</p>
-              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">
-                Understand your spending
-              </h3>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#4A5A51]">
-                Hover or tap any category to see how your monthly outflow divides across essentials
-                and discretionary spends.
-              </p>
+              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card4Title}</h3>
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#4A5A51]">{copy.card4Text}</p>
             </div>
 
             <div className="mt-7 grid grid-cols-1 sm:grid-cols-12 items-center gap-7">
@@ -397,13 +374,8 @@ export const Features: React.FC = () => {
           >
             <div>
               <p className="text-xs font-bold text-[#4A5A51]">Savings goals · Planned</p>
-              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">
-                Make your goals happen
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">
-                Ring-fence progress toward an emergency buffer, a new laptop, or travel milestones
-                with clear completion percentages.
-              </p>
+              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card5Title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">{copy.card5Text}</p>
             </div>
 
             <div className="mt-7 space-y-3.5">
@@ -451,13 +423,8 @@ export const Features: React.FC = () => {
           >
             <div>
               <p className="text-xs font-bold text-[#4A5A51]">Financial calendar · Planned</p>
-              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">
-                Never miss a bill
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">
-                Spot recurring rent, broadband, electricity, and postpaid due dates on a clean
-                monthly calendar. Tap a highlighted bill below.
-              </p>
+              <h3 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card6Title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#4A5A51]">{copy.card6Text}</p>
             </div>
 
             <div className="mt-7 space-y-3.5">
