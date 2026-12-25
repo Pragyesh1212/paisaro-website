@@ -1,3 +1,4 @@
+import { ImagePlus, Upload, X } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 
 export type ImageAsset = { id: string; publicUrl?: string | null; altText?: string | null; fileName?: string };
@@ -64,7 +65,7 @@ export default function InlineImage({ asset, assetId, onChange, onBusyChange, re
       <strong>{label} (optional)</strong>
       <div className="cms-image-box">
         {url ? <img src={url} alt={asset?.altText || label} /> :
-          <div className="cms-image-placeholder">{hasImage ? 'Image attached' : 'No image selected'}</div>}
+          <div className="cms-image-placeholder"><ImagePlus size={26}/><span>{hasImage ? 'Image attached' : 'No image selected'}</span></div>}
         <div className="cms-image-controls">
           {canUpload && <>
             <label htmlFor={id + '-alt'}>Image description (optional)</label>
@@ -74,10 +75,10 @@ export default function InlineImage({ asset, assetId, onChange, onBusyChange, re
               disabled={busy || disabled}
               onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void upload(file); }} />
             <button type="button" className="cms-secondary" disabled={busy || disabled}
-              onClick={() => input.current?.click()}>{busy ? 'Uploading...' : hasImage ? 'Replace image' : 'Upload image'}</button>
+              onClick={() => input.current?.click()}><Upload size={16}/>{busy ? 'Uploading...' : hasImage ? 'Replace image' : 'Upload image'}</button>
           </>}
           {hasImage && <button type="button" className="cms-secondary" disabled={busy || disabled}
-            onClick={() => { onChange(null); setAlt(''); setError(''); }}>Remove image</button>}
+            onClick={() => { onChange(null); setAlt(''); setError(''); }}><X size={15}/> Remove image</button>}
           <p className="cms-muted">{canUpload ? 'JPEG, PNG or WebP, up to 5 MB. Images are stored in Cloudinary; do not upload confidential files.' : 'You do not have image upload permission.'}</p>
         </div>
       </div>

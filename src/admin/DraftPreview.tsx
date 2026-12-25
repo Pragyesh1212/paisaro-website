@@ -1,3 +1,4 @@
+import { Monitor, Smartphone, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CmsContentView } from '../components/content/CmsContentView';
 
@@ -18,9 +19,9 @@ export default function DraftPreview({ preview, onClose }: { preview: PreviewDat
     <div className="cms-preview-header">
       <div><h2 id="cms-preview-title">Draft preview</h2><p className="cms-muted">Not published · Paisaro content layout</p></div>
       <div className="cms-actions">
-        <button type="button" className="cms-secondary" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>Desktop</button>
-        <button type="button" className="cms-secondary" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>Mobile</button>
-        <button type="button" className="cms-primary" onClick={onClose}>Close preview</button>
+        <button type="button" className="cms-secondary" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}><Monitor size={16}/> Desktop</button>
+        <button type="button" className="cms-secondary" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}><Smartphone size={16}/> Mobile</button>
+        <button type="button" className="cms-primary" onClick={onClose}><X size={16}/> Close preview</button>
       </div>
     </div>
     <div className="cms-preview-scroll">

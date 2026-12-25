@@ -1,3 +1,5 @@
+import { ArrowLeft, Plus, Search, Pencil, Eye, MoreHorizontal, History, Layers, FileText, Send, Check, Globe2, X, RefreshCw } from 'lucide-react';
+import { RecordAvatar, StatusPill, recordName, recordStatus, formatDate } from './StudioUI';
 import SectionManager from './SectionManager';
 import RevisionHistory from './RevisionHistory';
 import InlineImage from './InlineImage';
@@ -23,6 +25,7 @@ type Field = {
 
 type Props = {
   path: string;
+  onEditingChange: (editing: boolean) => void;
   permissions: string[];
   request: (path: string, method?: string, body?: unknown) => Promise<any>;
 };
@@ -151,7 +154,7 @@ function makeSlug(value: string) {
     .replace(/^-+|-+$/g, '');
 }
 
-export default function ContentManager({ path, permissions, request }: Props) {
+export default function ContentManager({ path, permissions, request, onEditingChange }: Props) {
   const config = configurations[path] ?? (() => {
     throw new Error(`Unsupported CMS module: ${path}`);
   })();
@@ -164,11 +167,16 @@ export default function ContentManager({ path, permissions, request }: Props) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [menu, setMenu] = useState<string | null>(null);
   const [sectionPage, setSectionPage] = useState<RecordData | null>(null);
   const [revisionRecord, setRevisionRecord] = useState<RecordData | null>(null);
   const [formImage, setFormImage] = useState<ImageAsset | null>(null);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<PreviewData | null>(null);
+
+  useEffect(() => { onEditingChange(showForm); return () => onEditingChange(false); }, [showForm, onEditingChange]);
+  useEffect(() => { if (!menu) return; const close = () => setMenu(null); const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; document.addEventListener('click', close); document.addEventListener('keydown', escape); return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape); }; }, [menu]);
 
   const can = (permission: string) => permissions.includes(permission);
 
@@ -221,6 +229,7 @@ export default function ContentManager({ path, permissions, request }: Props) {
     setForm(values);
     setEditing(record?.id ?? null);
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     setError('');
     setSuccess('');
   }
@@ -346,6 +355,7 @@ export default function ContentManager({ path, permissions, request }: Props) {
         pageDescription={sectionPage.description}
         permissions={permissions}
         request={request}
+        onEditingChange={onEditingChange}
         onClose={() => {
           setSectionPage(null);
           refresh().catch(err => setError(err.message));
@@ -367,42 +377,22 @@ export default function ContentManager({ path, permissions, request }: Props) {
   }
 
   const filtered = records.filter(record =>
-    String(record.fullName || record.title || record.name || '')
-      .toLowerCase().includes(search.toLowerCase())
+    (statusFilter === 'ALL' || recordStatus(record) === statusFilter) &&
+    (recordName(record)+' '+(record.slug || '')).toLowerCase().includes(search.toLowerCase())
   );
-
-  return (
-    <div className="cms-panel">
-      <div className="cms-toolbar">
-        <div>
-          <strong>{records.length} records</strong>
-          <p className="cms-muted">Manage your {config.singular} records</p>
-        </div>
-
-        {can(`${config.permission}.create`) && (
-          <button className="cms-primary" disabled={busy || showForm}
-            onClick={() => openForm()}>
-            + Add {config.singular}
-          </button>
-        )}
-      </div>
-
-      {error && <p className="cms-error" role="alert">{error}</p>}
-      {success && <p className="cms-success" role="status">{success}</p>}
-
-      {showForm && (
-        <form className="cms-editor" onSubmit={save}>
-          <h2>{editing ? 'Edit' : 'Add'} {config.singular}</h2>
-
-          <div className="cms-form-grid">
-            {config.fields.map(field => field.type === 'image' ? (
+  const statuses = ['ALL', ...Array.from(new Set(records.map(recordStatus)))];
+  const settingsKeys = new Set(['slug','departmentId','designationId','founderStatus','categoryId','sortOrder','isFeatured','isActive','isIndexable']);
+  const seoFields = config.fields.filter(f => f.key.startsWith('seo') || f.key === 'canonicalUrl');
+  const settingsFields = config.fields.filter(f => settingsKeys.has(f.key));
+  const mainFields = config.fields.filter(f => !settingsFields.includes(f) && !seoFields.includes(f));
+  const renderField = (field: Field) => field.type === 'image' ? (
               <InlineImage key={field.key} label={field.label} asset={formImage}
                 assetId={form[field.key] || undefined} permissions={permissions} request={request}
                 disabled={busy} onBusyChange={setUploading}
                 onChange={asset => { setFormImage(asset); change(field.key, asset?.id ?? ''); }} />
             ) : (
               <label key={field.key}
-                className={field.type === 'textarea' ? 'cms-field cms-wide' : 'cms-field'}>
+                className={field.type === 'checkbox' ? 'cms-field cms-toggle' : 'cms-field cms-wide'}>
 
                 <span>{field.label}{field.required ? ' *' : ''}</span>
 
@@ -450,94 +440,69 @@ export default function ContentManager({ path, permissions, request }: Props) {
                     onChange={e => change(field.key, e.target.value)}
                   />
                 )}
+                {field.key === 'slug' && <small className="cms-field-hint">URL-friendly address, without spaces.</small>}
+                {field.type === 'textarea' && field.max && <small className="cms-field-hint cms-counter">{String(form[field.key] ?? '').length.toLocaleString()} / {field.max.toLocaleString()}</small>}
               </label>
-            ))}
-          </div>
-
-          <div className="cms-actions">
-            <button type="button" className="cms-secondary" disabled={busy || uploading}
-              onClick={() => setShowForm(false)}>Cancel</button>
-
-            {config.entity && <button type="button" className="cms-secondary" disabled={busy || uploading}
-              onClick={() => openPreview()}>Preview changes</button>}
-
-            <button type="submit" className="cms-primary" disabled={busy || uploading}>
-              {busy ? 'Saving...' : config.entity ? 'Save draft' : 'Save record'}
-            </button>
-          </div>
-        </form>
-      )}
-
-      <input className="cms-search" type="search"
-        placeholder={`Search ${config.singular} records...`}
-        value={search} onChange={e => setSearch(e.target.value)} />
-
-      {busy && <p className="cms-muted">Processing...</p>}
-
-      {!busy && filtered.length === 0 && (
-        <div className="cms-empty">
-          <h3>No records found</h3>
-          <p>Add a record to get started.</p>
-        </div>
-      )}
-
-      {filtered.map(record => (
-        <div className="cms-record" key={record.id}>
-          <div>
-            <strong>{record.fullName || record.title || record.name}</strong>
-            <p className="cms-muted">{record.slug || ''}</p>
-            <span className="cms-status">
-              {record.status || (record.isActive === false ? 'INACTIVE' : 'ACTIVE')}
-            </span>
-          </div>
-
-          <div className="cms-actions">
-            {config.entity && <button className="cms-secondary" disabled={busy || showForm}
-              onClick={() => openPreview(record)}>Preview</button>}
-            {path === 'pages' && (
-              <button className="cms-secondary"
-                disabled={busy || showForm}
-                onClick={() => setSectionPage(record)}>
-                Manage sections
-              </button>
-            )}
-
-            {config.entity && (
-              <button className="cms-secondary"
-                disabled={busy || showForm}
-                onClick={() => setRevisionRecord(record)}>
-                Revision history
-              </button>
-            )}
-
-            {can(`${config.permission}.update`) && record.status !== 'ARCHIVED' && (
-              <button className="cms-secondary" disabled={busy || showForm}
-                onClick={() => openForm(record)}>Edit</button>
-            )}
-
-            {config.entity && record.status === 'DRAFT' && can('content.review') && (
-              <button className="cms-secondary" disabled={busy || showForm}
-                onClick={() => publishAction(record, 'review')}>Submit for review</button>
-            )}
-
-            {config.entity && record.status === 'IN_REVIEW' && can('content.approve') && (
-              <button className="cms-secondary" disabled={busy || showForm}
-                onClick={() => publishAction(record, 'approve')}>Approve</button>
-            )}
-
-            {config.entity && record.status === 'APPROVED' && can('content.publish') && (
-              <button className="cms-primary" disabled={busy || showForm}
-                onClick={() => publishAction(record, 'publish')}>Publish</button>
-            )}
-
-            {config.entity && (record.publishedAt || record.status === 'PUBLISHED') && can('content.unpublish') && (
-              <button className="cms-secondary" disabled={busy || showForm}
-                onClick={() => publishAction(record, 'unpublish')}>Unpublish</button>
-            )}
-          </div>
-        </div>
-      ))}
-      {preview && <DraftPreview preview={preview} onClose={() => setPreview(null)} />}
-    </div>
-  );
+            );
+  const alert = <>{error && <p className="cms-error" role="alert">{error}</p>}{success && <p className="cms-success" role="status">{success}</p>}</>;
+  if (showForm) return <div className="cms-editor-view">
+    <div className="cms-toolbar cms-editor-toolbar"><button className="cms-text-button" onClick={() => { if (!busy && !uploading && window.confirm('Discard unsaved changes?')) setShowForm(false); }} disabled={busy || uploading}><ArrowLeft size={16}/> Back to collection</button><span className="cms-muted">{editing ? 'Editing existing record' : 'New record'}</span></div>
+    <form className="cms-editor cms-editor-layout" onSubmit={save}>
+      <div className="cms-editor-title"><h2>{editing ? 'Edit' : 'Create'} {config.singular}</h2>{config.entity && <StatusPill status={editing ? recordStatus(records.find(r => r.id === editing) || {status:'DRAFT'}) : 'DRAFT'}/>}</div>
+      {alert}
+      <div className="cms-editor-columns">
+        <section className="cms-surface cms-editor-card"><div className="cms-editor-card-title"><h3>{config.entity ? 'Content' : 'Details'}</h3><p>Fill in the details for this record.</p></div><div className="cms-form-grid">{mainFields.map(renderField)}</div></section>
+        <aside className="cms-editor-aside">
+          {settingsFields.length > 0 && <section className="cms-surface cms-editor-card"><div className="cms-editor-card-title"><h3>Settings</h3><p>Organisation and visibility.</p></div><div className="cms-form-grid">{settingsFields.map(renderField)}</div></section>}
+          {seoFields.length > 0 && <section className="cms-surface cms-editor-card"><div className="cms-editor-card-title"><h3>Search appearance</h3><p>Optional search engine metadata.</p></div><div className="cms-form-grid">{seoFields.map(renderField)}</div></section>}
+        </aside>
+      </div>
+      <div className="cms-editor-footer"><span className="cms-muted">{uploading ? 'Uploading image…' : config.entity ? 'Changes are saved as a draft.' : 'Save when your details are ready.'}</span><div className="cms-actions">
+        <button type="button" className="cms-secondary" disabled={busy || uploading} onClick={() => { if (window.confirm('Discard unsaved changes?')) setShowForm(false); }}>Cancel</button>
+        {config.entity && <button type="button" className="cms-secondary" disabled={busy || uploading} onClick={() => openPreview()}><Eye size={16}/> Preview</button>}
+        <button type="submit" className="cms-primary" disabled={busy || uploading}><Check size={16}/>{busy ? 'Processing…' : config.entity ? 'Save draft' : 'Save record'}</button>
+      </div></div>
+    </form>
+    {preview && <DraftPreview preview={preview} onClose={() => setPreview(null)} />}
+  </div>;
+  return <div className="cms-collection-view">
+    {alert}
+    <section className="cms-surface cms-list-panel">
+      <div className="cms-list-heading"><div><h2>All {config.singular === 'category' ? 'categories' : config.singular === 'website page' ? 'pages' : config.singular+'s'}</h2><p>{records.length} {records.length === 1 ? 'record' : 'records'}</p></div>
+        {can(config.permission+'.create') && <button className="cms-primary" disabled={busy} onClick={() => openForm()}><Plus size={18}/> Add {config.singular}</button>}
+      </div>
+      <div className="cms-list-controls"><div className="cms-filter-tabs">{statuses.map(status => <button key={status} className={statusFilter === status ? 'active' : ''} onClick={() => setStatusFilter(status)}>{status === 'ALL' ? 'All' : status.replace(/_/g,' ').toLowerCase()} <span>{status === 'ALL' ? records.length : records.filter(r => recordStatus(r) === status).length}</span></button>)}</div>
+      <label className="cms-search-wrap"><Search size={17}/><input className="cms-search" type="search" aria-label="Search records" placeholder="Search records…" value={search} onChange={e=>setSearch(e.target.value)}/>{search && <button aria-label="Clear search" onClick={()=>setSearch('')}><X size={15}/></button>}</label></div>
+      {busy && <div className="cms-list-loading" role="status"><RefreshCw className="cms-spin" size={16}/> Processing content…</div>}
+      {!busy && filtered.length === 0 && <div className="cms-empty"><span className="cms-empty-icon"><FileText size={26}/></span><h3>{search || statusFilter !== 'ALL' ? 'No matching records' : 'No content yet'}</h3><p>{search || statusFilter !== 'ALL' ? 'Change your search or filter.' : 'Create your first record to get started.'}</p>{!search && statusFilter==='ALL' && can(config.permission+'.create') && <button className="cms-primary" onClick={()=>openForm()}><Plus size={16}/> Add {config.singular}</button>}</div>}
+      {filtered.length>0 && <div className="cms-table" role="table" aria-label="Content records">
+        <div className="cms-table-head" role="row"><span role="columnheader">Name</span><span role="columnheader">Status</span><span role="columnheader">Last updated</span><span role="columnheader">Actions</span></div>
+        {filtered.map(record => {
+          const editable=can(config.permission+'.update') && record.status!=='ARCHIVED';
+          const workflow=config.entity && record.status==='DRAFT'&&can('content.review')?{action:'review',label:'Submit for review',Icon:Send}:config.entity&&record.status==='IN_REVIEW'&&can('content.approve')?{action:'approve',label:'Approve',Icon:Check}:config.entity&&record.status==='APPROVED'&&can('content.publish')?{action:'publish',label:'Publish',Icon:Globe2}:null;
+          const unpublish=config.entity&&(record.publishedAt||record.status==='PUBLISHED')&&can('content.unpublish');
+          return <div className="cms-table-row" role="row" key={record.id}>
+            <div className="cms-table-name" role="cell"><RecordAvatar record={record} type={path}/><div><strong>{recordName(record)}</strong>{record.slug&&<small>/{record.slug}</small>}</div></div>
+            <div role="cell" className="cms-table-status"><StatusPill status={recordStatus(record)}/>{record.publishedAt&&record.status!=='PUBLISHED'&&<small>Live version exists</small>}</div>
+            <div className="cms-table-date" role="cell">{formatDate(record.updatedAt||record.createdAt)}</div>
+            <div className="cms-row-actions" role="cell">
+              {editable && <button className="cms-icon-button" title="Edit" aria-label={'Edit '+recordName(record)} disabled={busy} onClick={()=>openForm(record)}><Pencil size={17}/></button>}
+              {path==='pages'&&<button className="cms-icon-button" title="Manage sections" aria-label={'Manage sections for '+recordName(record)} disabled={busy} onClick={()=>setSectionPage(record)}><Layers size={17}/></button>}
+              {config.entity&&<button className="cms-icon-button" title="Preview" aria-label={'Preview '+recordName(record)} disabled={busy} onClick={()=>openPreview(record)}><Eye size={18}/></button>}
+              {workflow && <button className={workflow.action==='publish'?'cms-primary cms-small-button':'cms-secondary cms-small-button'} disabled={busy} onClick={()=>publishAction(record,workflow.action)}><workflow.Icon size={14}/>{workflow.label}</button>}
+              {config.entity && <div className="cms-row-menu"><button className="cms-icon-button" title="More actions" aria-label={'More actions for '+recordName(record)} aria-expanded={menu===record.id} disabled={busy} onClick={e=>{e.stopPropagation();setMenu(menu===record.id?null:record.id);}}><MoreHorizontal size={20}/></button>
+                {menu===record.id&&<div className="cms-action-menu" onClick={e=>e.stopPropagation()}>
+                  {path==='pages'&&<button onClick={()=>{setMenu(null);setSectionPage(record);}}><Layers size={16}/> Manage sections</button>}
+                  <button onClick={()=>{setMenu(null);setRevisionRecord(record);}}><History size={16}/> Revision history</button>
+                  {unpublish&&<button className="cms-danger-text" onClick={()=>{setMenu(null);publishAction(record,'unpublish');}}><X size={16}/> Unpublish</button>}
+                </div>}
+              </div>}
+            </div>
+          </div>;
+        })}
+      </div>}
+      <div className="cms-list-footer">Showing {filtered.length} of {records.length} records</div>
+    </section>
+    {preview && <DraftPreview preview={preview} onClose={() => setPreview(null)} />}
+  </div>;
 }

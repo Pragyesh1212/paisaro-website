@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react';
+import { ArrowLeft, History } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 type Props = {
   entity: string;
@@ -44,7 +45,7 @@ export default function RevisionHistory({
         </div>
 
         <button className="cms-secondary"
-          onClick={onClose}>Back</button>
+          onClick={onClose}><ArrowLeft size={16}/> Back</button>
       </div>
 
       {error && <p className="cms-error" role="alert">{error}</p>}
@@ -60,7 +61,7 @@ export default function RevisionHistory({
       {revisions.map(revision => (
         <details className="cms-revision" key={revision.id}>
           <summary>
-            <strong>Version {revision.version}</strong>
+            <History size={16}/> <strong>Version {revision.version}</strong>
             {' - '}
             {new Date(revision.createdAt).toLocaleString()}
           </summary>

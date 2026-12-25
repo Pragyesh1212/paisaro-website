@@ -1,3 +1,4 @@
+import { ArrowLeft, Eye, Plus, Pencil, Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import InlineImage from './InlineImage';
@@ -6,11 +7,11 @@ import DraftPreview from './DraftPreview';
 import type { PreviewData } from './DraftPreview';
 
 type Data = Record<string, any>;
-type Props = { pageId: string; pageTitle: string; pageDescription?: string; permissions: string[]; request: CmsRequest; onClose: () => void };
+type Props = { pageId: string; pageTitle: string; pageDescription?: string; permissions: string[]; request: CmsRequest; onClose: () => void; onEditingChange: (editing: boolean) => void };
 const blank = () => ({ sectionKey: '', sectionType: 'text', title: '', content: {} as Data, isVisible: true, sortOrder: 0 });
 function slug(value: string) { return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
 
-export default function SectionManager({ pageId, pageTitle, pageDescription, permissions, request, onClose }: Props) {
+export default function SectionManager({ pageId, pageTitle, pageDescription, permissions, request, onClose, onEditingChange }: Props) {
   const path = 'pages/' + pageId + '/sections';
   const canEdit = permissions.includes('pages.update');
   const [sections, setSections] = useState<Data[]>([]);
@@ -25,6 +26,7 @@ export default function SectionManager({ pageId, pageTitle, pageDescription, per
   const [advanced, setAdvanced] = useState(false);
   const [raw, setRaw] = useState('');
   const locked = busy || uploading;
+  useEffect(() => { onEditingChange(showForm); return () => onEditingChange(false); }, [showForm, onEditingChange]);
   async function refresh() {
     const data = await request(path);
     if (!Array.isArray(data)) throw new Error('Unexpected section response');
@@ -100,9 +102,9 @@ export default function SectionManager({ pageId, pageTitle, pageDescription, per
     <div className="cms-toolbar">
       <div><h2>{pageTitle} · Sections</h2><p className="cms-muted">Edit page sections and preview before publishing.</p></div>
       <div className="cms-actions">
-        <button className="cms-secondary" disabled={locked} onClick={onClose}>Back to pages</button>
-        <button className="cms-secondary" disabled={locked} onClick={() => showPreview(showForm)}>Preview page</button>
-        {canEdit && <button className="cms-primary" disabled={locked || showForm} onClick={() => open()}>+ Add section</button>}
+        <button className="cms-secondary" disabled={locked} onClick={() => { if (!showForm || window.confirm('Discard unsaved section changes?')) onClose(); }}><ArrowLeft size={16}/> Back to pages</button>
+        <button className="cms-secondary" disabled={locked} onClick={() => showPreview(showForm)}><Eye size={16}/> Preview page</button>
+        {canEdit && <button className="cms-primary" disabled={locked || showForm} onClick={() => open()}><Plus size={16}/> Add section</button>}
       </div>
     </div>
     {error && <p className="cms-error" role="alert">{error}</p>}
@@ -141,8 +143,8 @@ export default function SectionManager({ pageId, pageTitle, pageDescription, per
     {busy && <p className="cms-muted">Loading...</p>}
     {!busy && sections.length === 0 && <p className="cms-empty">No sections yet.</p>}
     {sections.map(section => <div key={section.id} className="cms-record">
-      <div><strong>{section.title || section.sectionKey}</strong><p className="cms-muted">{section.sectionType} · {section.isVisible ? 'Visible' : 'Hidden'}</p></div>
-      {canEdit && <button className="cms-secondary" disabled={locked || showForm} onClick={() => open(section)}>Edit</button>}
+      <div className="cms-section-name"><span className="cms-record-avatar"><Layers size={19}/></span><div><strong>{section.title || section.sectionKey}</strong><p className="cms-muted">{section.sectionType} · {section.isVisible ? 'Visible' : 'Hidden'}</p></div></div>
+      {canEdit && <button className="cms-secondary" disabled={locked || showForm} onClick={() => open(section)}><Pencil size={15}/> Edit</button>}
     </div>)}
     {preview && <DraftPreview preview={preview} onClose={() => setPreview(null)} />}
   </div>;
