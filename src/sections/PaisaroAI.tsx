@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
@@ -6,7 +7,8 @@ import { AI_CONVERSATIONS } from '../data/paisaroData';
 import { PaisaroLogo } from '../components/common/PaisaroLogo';
 import { PaisaroFlowBackdrop } from '../components/common/PaisaroMotif';
 
-export const PaisaroAI: React.FC = () => {
+export const PaisaroAI: React.FC<{sectionId?:string}> = ({sectionId="paisaro-ai"}) => {
+  const copy = useHomeCopy('ai');
   const [selectedId, setSelectedId] = useState(AI_CONVERSATIONS[0].id);
   const prefersReduced = useReducedMotion();
 
@@ -15,7 +17,7 @@ export const PaisaroAI: React.FC = () => {
 
   return (
     <section
-      id="paisaro-ai"
+      id={sectionId}
       className="relative overflow-hidden bg-[#103E30] py-20 sm:py-24 lg:py-28 text-white"
     >
       {/* Unified Paisaro dark financial-flow backdrop */}
@@ -28,14 +30,8 @@ export const PaisaroAI: React.FC = () => {
             <p className="text-xs font-bold tracking-[0.14em] text-[#B8F47C]">
               Future feature concept · Coming in a later release
             </p>
-            <h2 className="font-display paisaro-section-title font-extrabold text-white">
-              Meet the future of smarter money management.
-            </h2>
-            <p className="text-base leading-relaxed text-[#E4EFEA]">
-              Instead of sorting through rows of raw statements, future versions of Paisaro aim to
-              answer plain-language questions about your spending patterns, upcoming bills, and
-              savings pace.
-            </p>
+            <h2 className="font-display paisaro-section-title font-extrabold text-white">{copy.heading}</h2>
+            <p className="text-base leading-relaxed text-[#E4EFEA]">{copy.intro}</p>
 
             {/* Interactive prompt selector */}
             <div className="pt-2 space-y-2.5" role="group" aria-label="Sample Paisaro AI questions">

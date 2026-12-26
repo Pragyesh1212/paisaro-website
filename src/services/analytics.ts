@@ -2,7 +2,7 @@ type Consent = 'accepted' | 'rejected';
 type AnalyticsEvent = 'generate_lead' | 'calculator_used' | 'calculator_reset' | 'calculator_preset_selected';
 type Gtag = (...args: unknown[]) => void;
 const id = String(import.meta.env.VITE_GA_MEASUREMENT_ID ?? '').trim();
-export const analyticsAvailable = /^G-[A-Z0-9]+$/.test(id) && location.hostname === 'paisaro.co.in';
+export const analyticsAvailable = /^G-[A-Z0-9]+$/.test(id) && location.hostname === 'paisaro.co.in' && !/^\/admin(?:\/|$)/.test(location.pathname);
 const key = 'paisaro.analytics-consent.v1';
 const w = window as Window & { dataLayer?: unknown[]; gtag?: Gtag };
 const flags = window as unknown as Record<string, unknown>;

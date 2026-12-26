@@ -1,29 +1,44 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useIsHomepagePreview } from '../content/HomeCopyContext';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { PaisaroLogo } from '../common/PaisaroLogo';
-import { NAV_ITEMS } from '../../data/paisaroData';
 import { useScrolled } from '../../hooks/useScrolled';
 import { useActiveSection } from '../../hooks/useActiveSection';
 import { EASE_OUT_EXPO } from '../common/MotionPrimitives';
 
+const extendedNavItems = [
+  { id: 'features', href: '#features', label: 'Features' },
+  { id: 'how-it-works', href: '#how-it-works', label: 'How it works' },
+  { id: 'safe-to-spend', href: '#safe-to-spend', label: 'Tools' },
+  { id: 'about', href: '/about/', label: 'About' },
+  { id: 'team', href: '/team', label: 'Team' },
+  { id: 'blog', href: '/blog', label: 'Blog' },
+];
+
 export const Navbar: React.FC = () => {
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const isPreview = useIsHomepagePreview();
+  const onHome = pathname === '/' || isPreview;
+  const siteHref = (href: string) => !onHome && href.startsWith('#') ? '/' + href : href;
+  const isCurrent = (id: string) => (!onHome && id === 'team' && pathname.startsWith('/team')) || (!onHome && id === 'blog' && pathname.startsWith('/blog'));
   const scrolled = useScrolled(16);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButton=useRef<HTMLButtonElement>(null);
   const prefersReduced = useReducedMotion();
 
-  const sectionIds = useMemo(() => NAV_ITEMS.map((item) => item.id), []);
+  const sectionIds = useMemo(() => extendedNavItems.filter(item=>item.href.startsWith('#')).map(item=>item.id), []);
   const activeId = useActiveSection(sectionIds);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileOpen(false);
+      if (event.key === 'Escape' && mobileOpen) {
+        setMobileOpen(false);menuButton.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [mobileOpen]);
 
   const handleNavClick = () => {
     setMobileOpen(false);
@@ -33,14 +48,14 @@ export const Navbar: React.FC = () => {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-200 ${
         scrolled
-          ? 'bg-[#F6F8F4]/90 backdrop-blur-md border-b border-[#E1E7E1] shadow-[0_1px_12px_rgba(16,28,22,0.04)]'
-          : 'bg-[#F6F8F4] border-b border-transparent'
+          ? 'bg-white border-b border-[#DCE4DC] shadow-[0_1px_10px_rgba(16,28,22,0.04)]'
+          : 'bg-white border-b border-[#E1E7E1]'
       }`}
     >
-      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-8 px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line brand mark */}
         <a
-          href="#top"
+          href={siteHref("#top")}
           aria-label="Paisaro home"
           className="rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#103E30] shrink-0"
         >
@@ -48,18 +63,18 @@ export const Navbar: React.FC = () => {
         </a>
 
         {/* Zone 2: 5 concise single-line text links with active scroll-spy indicator */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeId === item.id;
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5">
+          {extendedNavItems.map((item) => {
+            const isActive = (onHome && activeId === item.id) || isCurrent(item.id);
             return (
               <a
                 key={item.href}
-                href={item.href}
-                aria-current={isActive ? 'location' : undefined}
-                className={`relative py-2 text-[14px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#103E30] rounded ${
+                href={siteHref(item.href)}
+                aria-current={isActive ? (onHome ? 'location' : 'page') : undefined}
+                className={`relative py-3 text-[15px] font-semibold transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#103E30] rounded ${
                   isActive
                     ? 'text-[#103E30] font-semibold'
-                    : 'text-[#4A5A51] hover:text-[#101C16]'
+                    : 'text-[#334b3c] hover:text-[#101C16]'
                 }`}
               >
                 {item.label}
@@ -77,14 +92,15 @@ export const Navbar: React.FC = () => {
         {/* Zone 3: Single primary action + mobile trigger */}
         <div className="flex items-center gap-3 shrink-0">
           <a
-            href="#early-access"
-            className="hidden sm:inline-flex items-center justify-center rounded-xl bg-[#103E30] px-4.5 py-2.5 text-[14px] font-semibold text-white shadow-[0_2px_10px_rgba(16,62,48,0.16)] transition-all duration-150 hover:bg-[#17513F] hover:shadow-[0_4px_14px_rgba(16,62,48,0.22)] active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103E30]"
+            href={siteHref("#early-access")}
+            className="hidden min-[420px]:inline-flex items-center justify-center rounded-lg bg-[#103E30] px-4.5 py-2.5 text-[14px] font-semibold text-white  transition-all duration-150 hover:bg-[#17513F]  active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103E30]"
           >
             Get early access
           </a>
 
           <button
             type="button"
+            ref={menuButton}
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
@@ -106,17 +122,17 @@ export const Navbar: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-            className="lg:hidden border-b border-[#E1E7E1] bg-white px-5 pb-6 pt-3 shadow-[0_14px_32px_rgba(16,28,22,0.08)]"
+            className="lg:hidden max-h-[calc(100dvh_-_72px)] overflow-y-auto border-b border-[#E1E7E1] bg-white px-5 pb-6 pt-3 shadow-[0_14px_32px_rgba(16,28,22,0.08)]"
           >
             <div className="flex flex-col space-y-1">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeId === item.id;
+              {extendedNavItems.map((item) => {
+                const isActive = (onHome && activeId === item.id) || isCurrent(item.id);
                 return (
                   <a
                     key={item.href}
-                    href={item.href}
+                    href={siteHref(item.href)}
                     onClick={handleNavClick}
-                    aria-current={isActive ? 'location' : undefined}
+                    aria-current={isActive ? (onHome ? 'location' : 'page') : undefined}
                     className={`flex min-h-[44px] items-center justify-between rounded-lg px-3 text-[15px] font-medium transition-colors ${
                       isActive
                         ? 'bg-[#F6F8F4] text-[#103E30] font-semibold'
@@ -130,9 +146,9 @@ export const Navbar: React.FC = () => {
             </div>
             <div className="mt-4 pt-4 border-t border-[#E1E7E1]">
               <a
-                href="#early-access"
+                href={siteHref("#early-access")}
                 onClick={handleNavClick}
-                className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#103E30] px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#17513F]"
+                className="flex min-h-[46px] w-full items-center justify-center rounded-lg bg-[#103E30] px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#17513F]"
               >
                 Get early access
               </a>

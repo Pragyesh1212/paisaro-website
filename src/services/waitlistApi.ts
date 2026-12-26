@@ -1,3 +1,4 @@
+import { waitlistConfig } from './waitlistConfig';
 export interface EarlyAccessPayload {
   name: string;
   email: string;
@@ -16,11 +17,9 @@ export type EarlyAccessResult =
 export async function submitEarlyAccess(
   payload: EarlyAccessPayload,
 ): Promise<EarlyAccessResult> {
-  const apiBaseUrl = (
-    import.meta.env.VITE_API_BASE_URL ?? ''
-  ).trim().replace(/\/+$/, '');
-
-  if (!apiBaseUrl) {
+  const config = waitlistConfig(import.meta.env.VITE_API_BASE_URL, import.meta.env.VITE_TURNSTILE_SITE_KEY, import.meta.env.DEV);
+  const apiBaseUrl = config.apiBaseUrl;
+  if (!config.configured) {
     return {
       ok: false,
       code: 'CONFIGURATION_ERROR',

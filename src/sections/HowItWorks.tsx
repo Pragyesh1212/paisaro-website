@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import React from 'react';
 import { CreditCard, Landmark, Wallet } from 'lucide-react';
 import { Reveal } from '../components/common/MotionPrimitives';
@@ -9,6 +10,7 @@ import {
 import { formatINR } from '../utils/currency';
 
 export const HowItWorks: React.FC = () => {
+  const copy = useHomeCopy('how-it-works');
   const topCategories = [
     { label: FEATURE_CATEGORIES[0].name, pct: 78, amount: FEATURE_CATEGORIES[0].amount },
     { label: FEATURE_CATEGORIES[1].name, pct: 52, amount: FEATURE_CATEGORIES[1].amount },
@@ -22,12 +24,8 @@ export const HowItWorks: React.FC = () => {
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <Reveal className="max-w-2xl">
-          <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">
-            Three clear steps
-          </p>
-          <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">
-            Better money habits start here.
-          </h2>
+          <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">{copy.eyebrow}</p>
+          <h2 className="mt-3 font-display paisaro-section-title font-extrabold text-[#101C16]">{copy.heading}</h2>
         </Reveal>
 
         <div className="relative mt-12 sm:mt-14">
@@ -44,13 +42,8 @@ export const HowItWorks: React.FC = () => {
                 <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#103E30] font-display text-base font-extrabold text-[#B8F47C] tabular-nums relative z-10">
                   01
                 </div>
-                <h3 className="mt-6 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#101C16]">
-                  Organize your money
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#4A5A51]">
-                  Bring your bank accounts, pocket cash, and credit cards into one calm workspace —
-                  with zero banking passwords or UPI PINs.
-                </p>
+                <h3 className="mt-6 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card1Title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#4A5A51]">{copy.card1Text}</p>
               </div>
 
               {/* Miniature product demonstration: Account stack */}
@@ -82,13 +75,8 @@ export const HowItWorks: React.FC = () => {
                 <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#103E30] font-display text-base font-extrabold text-[#B8F47C] tabular-nums relative z-10">
                   02
                 </div>
-                <h3 className="mt-6 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#101C16]">
-                  Understand your spending
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#4A5A51]">
-                  Categorize everyday transactions and immediately spot monthly patterns across
-                  groceries, rent, travel, and bills.
-                </p>
+                <h3 className="mt-6 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card2Title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#4A5A51]">{copy.card2Text}</p>
               </div>
 
               {/* Miniature product demonstration: Reconciled category bars */}
@@ -121,13 +109,8 @@ export const HowItWorks: React.FC = () => {
                 <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#103E30] font-display text-base font-extrabold text-[#B8F47C] tabular-nums relative z-10">
                   03
                 </div>
-                <h3 className="mt-6 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#101C16]">
-                  Plan your next move
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#4A5A51]">
-                  Set realistic budgets, grow savings goals, and rely on your daily safe-to-spend
-                  number before every purchase.
-                </p>
+                <h3 className="mt-6 font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#101C16]">{copy.card3Title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#4A5A51]">{copy.card3Text}</p>
               </div>
 
               {/* Miniature product demonstration: Safe-to-spend + Goal milestone */}

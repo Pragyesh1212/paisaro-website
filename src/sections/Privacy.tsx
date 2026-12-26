@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import React from 'react';
 import { Download, Eye, KeyRound, Lock, ShieldCheck, UserCheck } from 'lucide-react';
 import { Reveal } from '../components/common/MotionPrimitives';
@@ -6,23 +7,16 @@ import { PRIVACY_PRINCIPLES } from '../data/paisaroData';
 const PRINCIPLE_ICONS = [KeyRound, UserCheck, Eye, ShieldCheck, Lock, Download];
 
 export const Privacy: React.FC = () => {
+  const copy = useHomeCopy('privacy');
   return (
     <section id="privacy" className="bg-white py-20 sm:py-24 lg:py-28 border-b border-[#DCE4DC]">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
           {/* Left visual privacy story & geometric data-control diagram */}
           <Reveal className="lg:col-span-5 space-y-6">
-            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">
-              Intended privacy principles
-            </p>
-            <h2 className="font-display paisaro-section-title font-extrabold text-[#101C16]">
-              Your money is personal. So is your data.
-            </h2>
-            <p className="text-base leading-relaxed text-[#4A5A51]">
-              Trust in personal finance is built through restraint—never asking for banking
-              passwords, explaining every permission plainly, and giving you control over your
-              records.
-            </p>
+            <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">{copy.eyebrow}</p>
+            <h2 className="font-display paisaro-section-title font-extrabold text-[#101C16]">{copy.heading}</h2>
+            <p className="text-base leading-relaxed text-[#4A5A51]">{copy.intro}</p>
 
             {/* Geometric Shield & Data-Control Architecture Diagram */}
             <div className="rounded-3xl border border-[#DCE4DC] bg-[#F6F8F4] p-6 space-y-5">

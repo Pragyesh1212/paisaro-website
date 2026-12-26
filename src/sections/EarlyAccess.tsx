@@ -1,3 +1,4 @@
+import { useHomeCopy, useIsHomepagePreview } from '../components/content/HomeCopyContext';
 import { trackEvent } from '../services/analytics';
 import React, { useRef, useState } from 'react';
 import {
@@ -13,13 +14,16 @@ import {
 import { Reveal } from '../components/common/MotionPrimitives';
 import { PaisaroFlowBackdrop } from '../components/common/PaisaroMotif';
 import { submitEarlyAccess } from '../services/waitlistApi';
+import { waitlistConfig } from '../services/waitlistConfig';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const TURNSTILE_SITE_KEY = (
-  import.meta.env.VITE_TURNSTILE_SITE_KEY ?? ''
-).trim();
+const WAITLIST_CONFIG = waitlistConfig(import.meta.env.VITE_API_BASE_URL,import.meta.env.VITE_TURNSTILE_SITE_KEY,import.meta.env.DEV);
+const TURNSTILE_SITE_KEY = WAITLIST_CONFIG.siteKey;
+const WAITLIST_CONFIGURED = WAITLIST_CONFIG.configured;
 
 export const EarlyAccess: React.FC = () => {
+  const copy = useHomeCopy('early-access');
+  const isPreview = useIsHomepagePreview();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
@@ -77,6 +81,9 @@ export const EarlyAccess: React.FC = () => {
     }
 
     setErrors(nextErrors);
+    if (nextErrors.name || nextErrors.email) {
+      document.getElementById(nextErrors.name ? 'early-access-name' : 'early-access-email')?.focus();
+    }
 
     return Object.keys(nextErrors).length === 0;
   };
@@ -86,7 +93,7 @@ export const EarlyAccess: React.FC = () => {
   ) => {
     e.preventDefault();
 
-    if (submittingRef.current) return;
+    if (isPreview || !WAITLIST_CONFIGURED || submittingRef.current) return;
 
     setFormError(null);
 
@@ -185,14 +192,9 @@ export const EarlyAccess: React.FC = () => {
                   Early access · Join the waitlist
                 </p>
 
-                <h2 className="font-display paisaro-section-title font-extrabold text-white">
-                  A better relationship with money starts today.
-                </h2>
+                <h2 className="font-display paisaro-section-title font-extrabold text-white">{copy.heading}</h2>
 
-                <p className="max-w-lg text-base leading-relaxed text-[#E4EFEA]">
-                  Be among the first to experience a simpler,
-                  smarter way to manage your money.
-                </p>
+                <p className="max-w-lg text-base leading-relaxed text-[#E4EFEA]">{copy.intro}</p>
 
                 <p className="text-xs leading-relaxed text-[#D6E6DF] max-w-md pt-2">
                   Join our early access community and be among
@@ -249,6 +251,14 @@ export const EarlyAccess: React.FC = () => {
                       </div>
                     </div>
 
+                  ) : !isPreview && !WAITLIST_CONFIGURED ? (
+                    <div className="hy-waitlist-unavailable" role="status">
+                      <AlertCircle size={24} aria-hidden="true"/>
+                      <h3>Early access registration is temporarily unavailable</h3>
+                      <p>We're unable to accept registrations right now. Please check back later or contact us if you have questions.</p>
+                      <a href="mailto:hello@paisaro.co.in" className="hy-link">Contact Paisaro <ArrowRight size={16}/></a>
+                      {import.meta.env.DEV && <p className="rounded-lg border border-[#dce4dc] bg-[#f6f8f4] p-3 text-xs">Local configuration: API {WAITLIST_CONFIG.apiStatus}; Turnstile site key {WAITLIST_CONFIG.keyStatus}. Run npm run check:launch in the website folder, then restart Vite after configuring the missing values.</p>}
+                    </div>
                   ) : (
 
                     /* Early access registration form */
@@ -259,6 +269,7 @@ export const EarlyAccess: React.FC = () => {
                       className="space-y-5"
                     >
 
+                      <h3 className="text-lg font-bold text-[#103E30]">Join the waitlist</h3>
                       {/* Full name */}
                       <div>
                         <label
@@ -417,7 +428,9 @@ export const EarlyAccess: React.FC = () => {
                       </label>
                       {/* Cloudflare security verification */}
                       <div className="space-y-2">
-                        {TURNSTILE_SITE_KEY ? (
+                        {isPreview ? (
+                          <p className="rounded-xl border border-[#DCE4DC] bg-[#F6F8F4] p-3 text-xs text-[#103E30]">Security verification is disabled in draft preview.</p>
+                        ) : TURNSTILE_SITE_KEY ? (
                           <Turnstile
                             ref={turnstileRef}
                             siteKey={TURNSTILE_SITE_KEY}
@@ -460,76 +473,7 @@ export const EarlyAccess: React.FC = () => {
                           </p>
                         )}
 
-                        {verificationError && (
-                          <div
-                            role="alert"
-                            className="space-y-2 text-xs font-medium text-red-700"
-                          >
-                            <p>{verificationError}</p>
-
-                            <button
-                              type="button"
-                              disabled={isSubmitting}
-                              onClick={() => {
-                                setTurnstileToken(null);
-                                setVerificationError(null);
-                                turnstileRef.current?.reset();
-                              }}
-                              className="font-semibold text-[#103E30] underline underline-offset-2"
-                            >
-                              Retry verification
-                            </button>
-                          </div>
-                        )}
-
-                        <p className="text-[11px] leading-relaxed text-[#66756C]">
-                          Protected by Cloudflare Turnstile to prevent
-                          automated registrations.
-                        </p>
-                      </div>{/* Cloudflare security verification */}
-                      {/* <div className="space-y-2">
-                        {TURNSTILE_SITE_KEY ? (
-                          <Turnstile
-                            ref={turnstileRef}
-                            siteKey={TURNSTILE_SITE_KEY}
-                            options={{
-                              theme: 'light',
-                              size: 'flexible',
-                              action: 'waitlist',
-                              retry: 'auto',
-                              refreshExpired: 'auto',
-                            }}
-                            onSuccess={(token) => {
-                              setTurnstileToken(token);
-                              setVerificationError(null);
-                            }}
-                            onExpire={() => {
-                              setTurnstileToken(null);
-                              setVerificationError(
-                                'Verification expired. Please verify again.',
-                              );
-                            }}
-                            onError={() => {
-                              setTurnstileToken(null);
-                              setVerificationError(
-                                'Security verification failed. Please try again.',
-                              );
-                            }}
-                            onTimeout={() => {
-                              setTurnstileToken(null);
-                              setVerificationError(
-                                'Security verification timed out. Please try again.',
-                              );
-                            }}
-                          />
-                        ) : (
-                          <p
-                            role="alert"
-                            className="text-xs font-medium text-red-700"
-                          >
-                            Security verification is temporarily unavailable.
-                          </p>
-                        )}
+                        {!isPreview && !turnstileToken && !verificationError && <p role="status" className="text-xs text-[#4A5A51]">Completing security verification…</p>}
 
                         {verificationError && (
                           <div
@@ -557,7 +501,8 @@ export const EarlyAccess: React.FC = () => {
                           Protected by Cloudflare Turnstile to prevent
                           automated registrations.
                         </p>
-                      </div> */}
+                      </div>
+
                       {/* General API error */}
                       {formError && (
                         <div
@@ -576,7 +521,7 @@ export const EarlyAccess: React.FC = () => {
                       {/* Submit button */}
                       <button
                         type="submit"
-                        disabled={isSubmitting ||
+                        disabled={isPreview || isSubmitting ||
                           !turnstileToken ||
                           !TURNSTILE_SITE_KEY
                         }

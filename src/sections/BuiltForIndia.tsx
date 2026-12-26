@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../components/content/HomeCopyContext';
 import React from 'react';
 import {
   ArrowDownLeft,
@@ -14,6 +15,7 @@ import { formatINR } from '../utils/currency';
 const MOMENT_ICONS = [Coffee, TrainFront, ShoppingBasket, Zap, Home, ArrowDownLeft];
 
 export const BuiltForIndia: React.FC = () => {
+  const copy = useHomeCopy('india');
   return (
     <section id="built-for-india" className="bg-[#F6F8F4] py-20 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
@@ -23,20 +25,11 @@ export const BuiltForIndia: React.FC = () => {
             <p className="text-xs font-bold tracking-[0.14em] text-[#1B6B5C]">
               India-first personal finance · <span className="font-hindi">पैसारो</span>
             </p>
-            <h2 className="font-display paisaro-section-title font-extrabold text-[#101C16]">
-              Made for the way India manages money.
-            </h2>
+            <h2 className="font-display paisaro-section-title font-extrabold text-[#101C16]">{copy.heading}</h2>
 
-            <p className="font-display text-xl font-extrabold text-[#103E30]">
-              Har paise ka hisaab.
-            </p>
+            <p className="font-display text-xl font-extrabold text-[#103E30]">{copy.tagline}</p>
 
-            <p className="text-base leading-relaxed text-[#4A5A51]">
-              Everyday money in India moves across ₹20 roadside chai in cash, ₹60 metro rides,
-              ₹850 UPI grocery runs, monthly salaries, rent, and supporting family back home.
-              Paisaro is being shaped specifically for that real rhythm—not borrowed Western
-              templates.
-            </p>
+            <p className="text-base leading-relaxed text-[#4A5A51]">{copy.intro}</p>
 
             {/* Family responsibilities & Monthly savings editorial callouts */}
             <div className="pt-2 space-y-4">

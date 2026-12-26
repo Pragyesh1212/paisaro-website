@@ -1,3 +1,4 @@
+import { useHomeCopy } from '../content/HomeCopyContext';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Smartphone } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -6,6 +7,7 @@ import { InteractivePhoneShowcase } from '../product-preview/InteractivePhoneSho
 import './experience.css';
 
 export function ScrollJourney() {
+  const copy = useHomeCopy('experience');
   const [active, setActive] = useState<ShowcaseTabId>('overview');
   const reduced = useReducedMotion();
   const index = Math.max(0, SHOWCASE_TABS.findIndex(tab => tab.id === active));
@@ -16,10 +18,10 @@ export function ScrollJourney() {
       <div className="premium-container">
         <div className="premium-tour-heading">
           <div>
-            <p className="premium-kicker"><span/> THE PRODUCT EXPERIENCE</p>
-            <h2>Your money.<br/><em>In focus.</em></h2>
+            <p className="premium-kicker"><span/> {copy.eyebrow}</p>
+            <h2>{copy.heading}<br/><em>{copy.accent}</em></h2>
           </div>
-          <p>One place to make sense of everyday money. Explore the planned Paisaro experience with an interactive sample ledger.</p>
+          <p>{copy.intro}</p>
         </div>
         <div className="premium-tour-panel">
           <nav aria-label="Product preview chapters" className="premium-tour-tabs">
