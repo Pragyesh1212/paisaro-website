@@ -7,7 +7,7 @@ import { AI_CONVERSATIONS } from '../data/paisaroData';
 import { PaisaroLogo } from '../components/common/PaisaroLogo';
 import { PaisaroFlowBackdrop } from '../components/common/PaisaroMotif';
 
-export const PaisaroAI: React.FC = () => {
+export const PaisaroAI: React.FC<{sectionId?:string}> = ({sectionId="paisaro-ai"}) => {
   const copy = useHomeCopy('ai');
   const [selectedId, setSelectedId] = useState(AI_CONVERSATIONS[0].id);
   const prefersReduced = useReducedMotion();
@@ -17,7 +17,7 @@ export const PaisaroAI: React.FC = () => {
 
   return (
     <section
-      id="paisaro-ai"
+      id={sectionId}
       className="relative overflow-hidden bg-[#103E30] py-20 sm:py-24 lg:py-28 text-white"
     >
       {/* Unified Paisaro dark financial-flow backdrop */}

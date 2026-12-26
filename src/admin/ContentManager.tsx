@@ -1,3 +1,5 @@
+import { STARTER_ARTICLES, starterArticleValues } from './starterArticles';
+import { SOCIAL_FIELDS, profileUrl } from '../components/content/profileSocials';
 import RichTextEditor from './RichTextEditor';
 import { decodeRich, hasRichContent } from '../components/content/richText';
 import { ArrowLeft, Plus, Search, Pencil, Eye, MoreHorizontal, History, Layers, FileText, Send, Check, Globe2, X, RefreshCw } from 'lucide-react';
@@ -87,6 +89,7 @@ const configurations: Record<string, {
       { key: 'shortBio', label: 'Short biography', type: 'textarea', max: 500 },
       { key: 'biography', label: 'Full biography', type: 'textarea', max: 20000 },
       { key: 'linkedInUrl', label: 'LinkedIn URL', type: 'url', max: 2048 },
+      ...SOCIAL_FIELDS.map(({key,label}): Field => ({key:'social_'+key,label:label+' URL',type:'url',max:2048})),
       { key: 'websiteUrl', label: 'Website URL', type: 'url', max: 2048 },
       order,
       featured,
@@ -218,17 +221,17 @@ export default function ContentManager({ path, permissions, request, onEditingCh
     return () => { cancelled = true; };
   }, [path]);
 
-  function openForm(record?: RecordData) {
+  function openForm(record?: RecordData, starter?: RecordData) {
     const values: RecordData = {};
 
     config.fields.forEach(field => {
       values[field.key] =
-        record?.[field.key] ?? field.defaultValue ??
+        (field.key.startsWith('social_') ? record?.socialLinks?.[field.key.slice(7)] : record?.[field.key]) ?? field.defaultValue ??
         (field.type === 'checkbox' ? false : '');
     });
 
     setFormImage(record?.photo ?? record?.coverImage ?? null);
-    setForm(values);
+    setForm(starter ? {...values,...starter} : values);
     setEditing(record?.id ?? null);
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -269,6 +272,7 @@ export default function ContentManager({ path, permissions, request, onEditingCh
 
       for (const field of config.fields) {
         const value = form[field.key];
+        if (field.key.startsWith('social_')) continue;
 
         if (field.type === 'checkbox') {
           payload[field.key] = Boolean(value);
@@ -283,6 +287,17 @@ export default function ContentManager({ path, permissions, request, onEditingCh
             payload[field.key] = '';
           }
         }
+      }
+
+      if (path === 'team') {
+        const socialLinks: Record<string,string|null> = {};
+        for (const {key,label} of SOCIAL_FIELDS) {
+          const value = String(form['social_'+key] ?? '').trim();
+          const url = profileUrl(key,value);
+          if (value && !url) throw new Error('Enter a valid HTTPS '+label+' profile URL.');
+          socialLinks[key] = url;
+        }
+        payload.socialLinks = socialLinks;
       }
 
       await request(
@@ -311,6 +326,7 @@ export default function ContentManager({ path, permissions, request, onEditingCh
         : { ...form };
       if (path === 'team') {
         if (!record) {
+          data.socialLinks = Object.fromEntries(SOCIAL_FIELDS.map(({key})=>[key,form['social_'+key]]));
           data.photo = formImage;
           data.designation = choices.designations?.find(item => item.id === form.designationId);
           data.department = choices.departments?.find(item => item.id === form.departmentId);
@@ -477,6 +493,16 @@ export default function ContentManager({ path, permissions, request, onEditingCh
   </div>;
   return <div className="cms-collection-view">
     {alert}
+    {path==='blog/posts' && !busy && can('blogs.create') && <section className="cms-surface cms-starter-panel">
+      <div><h2>Ready-to-edit article drafts</h2><p className="cms-muted">Choose an original starter, review the content, add a category or cover, then save and publish using the existing workflow.</p></div>
+      <div className="cms-starter-grid">{STARTER_ARTICLES.map(article=>{
+        const existing=records.some(r=>r.slug===article.slug);
+        return <button type="button" className="cms-starter-card" key={article.slug} disabled={existing} onClick={()=>{
+          const category=choices['blog/categories']?.find(c=>c.slug===article.categorySlug && c.isActive!==false);
+          openForm(undefined,{...starterArticleValues(article),...(category?{categoryId:category.id}:{})});
+        }}><strong>{article.title}</strong><small>{existing?'Already in collection':'Edit starter draft'}</small></button>;
+      })}</div>
+    </section>}
     <section className="cms-surface cms-list-panel">
       <div className="cms-list-heading"><div><h2>All {config.singular === 'category' ? 'categories' : config.singular === 'website page' ? 'pages' : config.singular+'s'}</h2><p>{records.length} {records.length === 1 ? 'record' : 'records'}</p></div>
         {can(config.permission+'.create') && <button className="cms-primary" disabled={busy} onClick={() => openForm()}><Plus size={18}/> Add {config.singular}</button>}

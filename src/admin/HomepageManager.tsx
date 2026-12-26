@@ -79,7 +79,7 @@ export default function HomepageManager({permissions,request,onEditingChange}:{p
       {page?.status==='ARCHIVED'&&<p className="cms-error">This homepage has been archived. Restore it through your page workflow before editing.</p>}
       {page?.publishedSlug&&page.publishedSlug!=='home'&&<p className="cms-error">This page was previously published under a different URL. Confirm before publishing.</p>}
       <div className="cms-home-grid">
-        <nav className="cms-surface cms-home-nav" aria-label="Homepage sections"><h3>Sections</h3>{HOME_SECTIONS.map(section=><button type="button" disabled={busy} key={section.id} aria-current={selected.id===section.id?'true':undefined} className={selected.id===section.id?'active':''} onClick={()=>select(section)}>{section.label}<span>{sections.some(s=>s.sectionKey===layoutKey(section.id)&&isLayoutSection(s))?'Custom':'Default'}</span></button>)}</nav>
+        <nav className="cms-surface cms-home-nav" aria-label="Homepage sections"><h3>Sections</h3>{HOME_SECTIONS.filter(section=>section.id!=='team'&&section.id!=='founder').map(section=><button type="button" disabled={busy} key={section.id} aria-current={selected.id===section.id?'true':undefined} className={selected.id===section.id?'active':''} onClick={()=>select(section)}>{section.label}<span>{sections.some(s=>s.sectionKey===layoutKey(section.id)&&isLayoutSection(s))?'Custom':'Default'}</span></button>)}</nav>
         <section className="cms-surface cms-home-editor">
           <div className="cms-home-title"><h2>{selected.label}</h2>{dirty&&<span className="cms-muted">Unsaved changes</span>}</div>
           <p className="cms-muted">Edit the text in the existing layout. Illustrations, interactive demos and links stay in place.</p>

@@ -7,14 +7,14 @@ import { PaisaroLogo } from '../components/common/PaisaroLogo';
 
 const FUTURE_ICONS = [MessageSquareText, Users, Compass];
 
-export const FutureVision: React.FC = () => {
+export const FutureVision: React.FC<{sectionId?:string}> = ({sectionId="vision"}) => {
   const copy = useHomeCopy('vision');
   const primaryModule = ROADMAP_MODULES[0];
   const futureModules = ROADMAP_MODULES.slice(1);
 
   return (
     <section
-      id="vision"
+      id={sectionId}
       className="bg-white py-20 sm:py-24 lg:py-28 border-y border-[#DCE4DC]"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">

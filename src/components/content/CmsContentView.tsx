@@ -1,4 +1,6 @@
+import { readingMinutes } from './articleReadingTime';
 import { isLayoutSection } from './homeCopy';
+import { ProfileSocialLinks } from './ProfileSocialLinks';
 import { RichContent } from './RichContent';
 import './cms-content.css';
 // Shared presentation component for authenticated previews and public CMS routes.
@@ -46,17 +48,17 @@ export function CmsContentView({ kind, data, interactive = false, hidePageTitle 
         {department && <p>{department}</p>}
         <p>{asText(data.shortBio)}</p>
         <RichContent value={data.biography} legacyText={asText(data.biography)} interactive={interactive}/>
-        {webUrl(data.linkedInUrl) && (interactive ? <a className="cms-site-link" href={webUrl(data.linkedInUrl)} target="_blank" rel="noopener noreferrer">LinkedIn</a> : <span className="cms-site-link">LinkedIn</span>)}
-        {webUrl(data.websiteUrl) && (interactive ? <a className="cms-site-link" href={webUrl(data.websiteUrl)} target="_blank" rel="noopener noreferrer">Website</a> : <span className="cms-site-link">Website</span>)}
+        <ProfileSocialLinks data={data} name={name} interactive={interactive}/>
       </div>
     </article>;
   }
   if (kind === 'blog') {
     const image = webUrl(data.coverImage?.publicUrl ?? data.coverImageUrl);
+    const minutes = readingMinutes(data.content);
     return <article className="cms-site-content cms-site-article">
       <div className="cms-site-meta">{typeof data.category === 'string' ? data.category : data.category?.name}</div>
       <h1>{data.title || 'Blog title'}</h1>
-      {data.authorName && <p className="cms-site-role">By {data.authorName}</p>}
+      {(data.authorName || minutes) && <p className="cms-site-role">{data.authorName && <>By {data.authorName}</>}{data.authorName && minutes ? ' · ' : ''}{minutes ? minutes+' min read' : ''}</p>}
       {data.excerpt && <p className="cms-site-intro">{asText(data.excerpt)}</p>}
       {image && <img className="cms-site-cover" src={image} alt={data.coverImage?.altText || ''} />}
       <RichContent value={data.content} legacyText={asText(data.content)} interactive={interactive}/>

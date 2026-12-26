@@ -9,19 +9,19 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "intro",
         "label": "Introduction",
-        "default": "A clearer picture of your money. A calmer way to live.",
+        "default": "Understand where your money goes and what you can spend.",
         "maxLength": 300
       },
       {
         "key": "description",
         "label": "Description",
-        "default": "Understand your spending, plan what comes next and build better financial habits — all in one intelligent money management app.",
+        "default": "Track everyday expenses, plan upcoming bills and manage your money with confidence.",
         "maxLength": 900
       },
       {
         "key": "eyebrow",
         "label": "Eyebrow",
-        "default": "BUILT FOR EVERYDAY INDIA",
+        "default": "Personal finance for everyday India",
         "maxLength": 100
       },
       {
@@ -75,7 +75,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "intro",
         "label": "Introduction",
-        "default": "From UPI payments and cash expenses to monthly bills and savings goals, managing everyday money often feels like piecing together a puzzle every single week.",
+        "default": "Cash, UPI, bills and savings can be hard to keep track of. Paisaro brings those everyday decisions together.",
         "maxLength": 1200
       },
       {
@@ -141,7 +141,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "eyebrow",
         "label": "Eyebrow",
-        "default": "THE PRODUCT EXPERIENCE",
+        "default": "Product preview",
         "maxLength": 100
       },
       {
@@ -165,7 +165,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "eyebrow",
         "label": "Eyebrow",
-        "default": "Planned core capabilities · Pre-launch preview",
+        "default": "Planned features",
         "maxLength": 120
       },
       {
@@ -177,7 +177,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "intro",
         "label": "Introduction",
-        "default": "Less confusion. More clarity. Better decisions.",
+        "default": "Explore the tools we are building to make everyday money management simpler.",
         "maxLength": 1200
       },
       {
@@ -201,7 +201,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "card2Text",
         "label": "Card 2 description",
-        "default": "Realistic merchant categorization across food, rent, commute, and everyday shopping.",
+        "default": "Record daily spending and organize it by category.",
         "maxLength": 1200
       },
       {
@@ -225,7 +225,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "card4Text",
         "label": "Card 4 description",
-        "default": "Hover or tap any category to see how your monthly outflow divides across essentials and discretionary spends.",
+        "default": "See how much goes toward essentials and everyday purchases.",
         "maxLength": 1200
       },
       {
@@ -249,7 +249,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "card6Text",
         "label": "Card 6 description",
-        "default": "Spot recurring rent, broadband, electricity, and postpaid due dates on a clean monthly calendar. Tap a highlighted bill below.",
+        "default": "Keep recurring bills and due dates in view.",
         "maxLength": 1200
       }
     ]
@@ -375,7 +375,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "heading",
         "label": "Heading",
-        "default": "Made for the way India manages money.",
+        "default": "Built for your everyday life.",
         "maxLength": 180
       },
       {
@@ -387,7 +387,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "intro",
         "label": "Introduction",
-        "default": "Everyday money in India moves across ₹20 roadside chai in cash, ₹60 metro rides, ₹850 UPI grocery runs, monthly salaries, rent, and supporting family back home. Paisaro is being shaped specifically for that real rhythm—not borrowed Western templates.",
+        "default": "From UPI groceries and cash chai to monthly rent and sending money home, Paisaro is being built around the way India spends and saves.",
         "maxLength": 1200
       }
     ]

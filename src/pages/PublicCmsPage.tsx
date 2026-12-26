@@ -1,9 +1,9 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
-import { Founder } from '../sections/Founder';
-import { BlogCard, TeamCard } from '../sections/PublicCmsSections';
+import { BlogCard, TeamRoster } from '../sections/PublicCmsSections';
+import { HomeCopyProvider, useHomeCopy } from '../components/content/HomeCopyContext';
 import { CmsContentView } from '../components/content/CmsContentView';
 import { blogRecords, teamRecords, usePublic, validSlug } from '../services/publicCms';
 import type { PublicTeam, PublicBlog, PublicPage } from '../services/publicCms';
@@ -69,16 +69,16 @@ function Directory({ kind }: { kind: 'team' | 'blog' }) {
   const categories = Array.from(new Map(blog.filter(p => p.category?.slug && p.category?.name).map(p => [p.category!.slug,p.category!.name])).entries());
   const search = query.trim().toLowerCase();
   const filtered = blog.filter(p => (!category || p.category?.slug === category) && [p.title,p.excerpt,p.authorName].some(v => String(v ?? '').toLowerCase().includes(search)));
-  const heading = kind === 'team' ? 'Meet the Paisaro team' : 'The Paisaro blog';
-  usePageMetadata(heading + ' | Paisaro',kind === 'team' ? 'Meet the people building Paisaro.' : 'Read money management articles and updates from Paisaro.', '/' + kind, !loading && !error);
+  const teamCopy = useHomeCopy('team');
+  const heading = kind === 'team' ? (teamCopy.heading || 'Meet the Paisaro team') : 'The Paisaro blog';
+  usePageMetadata(heading + ' | Paisaro',kind === 'team' ? 'Meet the people building Paisaro.' : 'Read money management articles and updates from Paisaro.', '/' + kind, !loading && !error && (kind==='team'||blog.length>0));
   return <Frame><div className={container}>
     <Back href="/">Back to home</Back>
     <h1 className="font-display text-4xl font-bold tracking-tight text-[#103E30] sm:text-5xl">{heading}</h1>
-    {kind === 'blog' && <p className="mt-4 text-[#4A5A51]">Money management, product updates and stories from Paisaro.</p>}
+    {kind === 'team' ? <p className="mt-4 max-w-2xl text-lg text-[#4A5A51]">Meet the people building Paisaro and learn more about their roles.</p> : <p className="mt-4 max-w-2xl text-lg text-[#4A5A51]">Practical money management, product updates and stories from Paisaro.</p>}
     {loading && <p className="mt-8 text-[#4A5A51]" role="status">Loading...</p>}
     {error && <div className="mt-8"><Problem reload={reload} /></div>}
-    {kind === 'team' && !members.some(m => m.slug === 'pragyesh-kumar-behera' || m.fullName.trim().toLowerCase() === 'pragyesh kumar behera') && <Founder />}
-    {kind === 'team' && members.length > 0 && <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{members.map(m => <TeamCard key={m.id || m.slug} member={m} />)}</div>}
+    {kind === 'team' && <TeamRoster members={members} />}
     {kind === 'blog' && blog.length > 0 && <div className="mt-8 flex flex-wrap gap-3">
       <label className="sr-only" htmlFor="blog-search">Search articles</label>
       <input id="blog-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search articles" className="w-full max-w-md rounded-xl border border-[#C8D7CC] bg-white px-4 py-3" />
@@ -107,7 +107,8 @@ function DetailPage({ kind, slug }: { kind: Kind; slug: string }) {
 export default function PublicCmsPage({ pathname }: { pathname: string }) {
   const parts = pathname.split('/').filter(Boolean);
   const [base,slug] = parts;
-  if (parts.length === 1 && (base === 'team' || base === 'blog')) return <Directory kind={base} />;
+  if (parts.length === 1 && base === 'team') return <HomeCopyProvider><Directory kind="team" /></HomeCopyProvider>;
+  if (parts.length === 1 && base === 'blog') return <Directory kind="blog" />;
   if (parts.length === 2 && validSlug(slug) && ['team','blog','pages'].includes(base ?? '')) return <DetailPage kind={base === 'pages' ? 'page' : base as 'team' | 'blog'} slug={slug} />;
   return <Frame><div className={container}><Back href="/">Back to home</Back><Problem notFound /></div></Frame>;
 }

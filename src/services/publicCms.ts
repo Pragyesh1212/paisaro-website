@@ -1,11 +1,11 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type CmsCategory = { name: string; slug: string };
 export type PublicTeam = {
   id: string; slug: string; fullName: string; founderStatus?: string;
   designation?: string | null; department?: string | null; shortBio?: string | null;
   biography?: unknown; photoUrl?: string | null; linkedInUrl?: string | null;
-  websiteUrl?: string | null; isFeatured?: boolean; sortOrder?: number;
+  websiteUrl?: string | null; socialLinks?: unknown; isFeatured?: boolean; sortOrder?: number;
   seoTitle?: string | null; seoDescription?: string | null; publishedAt?: string;
 };
 export type PublicBlog = {

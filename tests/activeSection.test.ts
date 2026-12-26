@@ -21,3 +21,10 @@ test('scrolling back selects previous section', () => {
 test('top has no active section', () => {
   assert.equal(findActiveSection(positions(1500, 600, 2500), 0), '');
 });
+
+test('viewport size does not activate an anchored section before its landing line', () => {
+  assert.equal(findActiveSection(positions(-1200, -2100, 120), 2400, 900), 'features');
+});
+test('sections without scroll margin use the viewport fallback', () => {
+  assert.equal(findActiveSection([{id:'example',top:180,scrollMarginTop:0}], 600, 800), 'example');
+});

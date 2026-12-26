@@ -30,3 +30,10 @@
 .cms-rich-content figure img{width:100%;max-height:520px;object-fit:contain;border-radius:9px;background:#eaf0e8}
 .cms-rich-content figcaption{font-size:13px;color:#63756b;text-align:center;margin-top:6px}
 .cms-rich-content>:last-child{margin-bottom:0}
+
+/* Shared by public team cards, profiles and private previews. */
+.cms-profile-socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cms-profile-social{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #dce5de;border-radius:8px;background:#f6f9f5;color:#174b36;transition:background .15s,border-color .15s;text-decoration:none}
+a.cms-profile-social:hover{background:#e4eee5;border-color:#9bbba6}
+a.cms-profile-social:focus-visible{outline:2px solid #278674;outline-offset:3px}
+.cms-profile-x{font-size:17px;font-weight:700;font-family:Arial,sans-serif}
