@@ -78,7 +78,8 @@ function Directory({ kind }: { kind: 'team' | 'blog' }) {
     {kind === 'team' ? <p className="mt-4 max-w-2xl text-lg text-[#4A5A51]">Meet the people building Paisaro and learn more about their roles.</p> : <p className="mt-4 max-w-2xl text-lg text-[#4A5A51]">Practical money management, product updates and stories from Paisaro.</p>}
     {loading && <p className="mt-8 text-[#4A5A51]" role="status">Loading...</p>}
     {error && <div className="mt-8"><Problem reload={reload} /></div>}
-    {kind === 'team' && <TeamRoster members={members} />}
+    {kind === 'team' && members.length > 0 && <TeamRoster members={members} />}
+    {kind === 'team' && !loading && !error && members.length === 0 && <p className="mt-8 text-[#4A5A51]">No team profiles are currently published.</p>}
     {kind === 'blog' && blog.length > 0 && <div className="mt-8 flex flex-wrap gap-3">
       <label className="sr-only" htmlFor="blog-search">Search articles</label>
       <input id="blog-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search articles" className="w-full max-w-md rounded-xl border border-[#C8D7CC] bg-white px-4 py-3" />

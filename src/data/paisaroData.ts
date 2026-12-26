@@ -599,7 +599,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   },
   {
     question: 'Who is the founder of Paisaro?',
-    answer: 'Pragyesh Kumar Behera is the founder and developer of Paisaro, an upcoming India-first personal money management application designed to simplify everyday expense tracking and budgeting.',
+    answer: 'Pragyesh Kumar Behera is the founder and CEO of Paisaro, an upcoming India-first personal money management application designed to simplify everyday expense tracking and budgeting.',
     link: { href: '/founder/', label: 'Meet the founder of Paisaro' },
   },
   {

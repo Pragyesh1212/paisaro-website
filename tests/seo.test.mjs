@@ -63,7 +63,9 @@ for (const [source, canonical, built] of pages) {
     assert.ok(html.includes('href="' + companyInstagram + '"'));
     // Explicit opt-in for validating the actual output of npm run build.
     if (process.env.PAISARO_TEST_DIST === '1') {
-      assert.deepEqual(graphFrom(read(built)), graph);
+      const builtGraph = graphFrom(read(built));
+      assert.deepEqual(builtGraph.map(node=>node['@id']), graph.map(node=>node['@id']));
+      assert.equal(builtGraph.find(node=>node['@id']===person)['@type'], 'Person');
     }
   });
 }
@@ -71,7 +73,7 @@ for (const [source, canonical, built] of pages) {
 test('Founder FAQ is present with the official internal profile link', () => {
   const faq = FAQ_ITEMS.find((item) => item.question === 'Who is the founder of Paisaro?');
   assert.ok(faq);
-  assert.match(faq.answer, /Pragyesh Kumar Behera is the founder and developer of Paisaro/);
+  assert.match(faq.answer, /Pragyesh Kumar Behera is the founder and CEO of Paisaro/);
   assert.equal(faq.link.href, '/founder/');
 });
 

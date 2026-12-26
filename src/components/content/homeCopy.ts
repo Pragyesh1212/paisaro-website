@@ -429,13 +429,13 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "role",
         "label": "Role",
-        "default": "Founder & Developer, Paisaro",
+        "default": "Founder & CEO, Paisaro",
         "maxLength": 180
       },
       {
         "key": "bio",
         "label": "Biography",
-        "default": "Pragyesh Kumar Behera founded Paisaro to make everyday money management simpler and more accessible for people in India. As founder and developer, he is building the product around easy expense tracking and privacy-conscious financial management.",
+        "default": "Pragyesh Kumar Behera founded Paisaro to make everyday money management simpler and more accessible for people in India. As founder and CEO, he is building the product around easy expense tracking and privacy-conscious financial management.",
         "maxLength": 1500
       }
     ]
@@ -525,7 +525,7 @@ export const HOME_SECTIONS: HomeSection[] = [
       {
         "key": "answer1",
         "label": "Answer 2",
-        "default": "Pragyesh Kumar Behera is the founder and developer of Paisaro, an upcoming India-first personal money management application designed to simplify everyday expense tracking and budgeting.",
+        "default": "Pragyesh Kumar Behera is the founder and CEO of Paisaro, an upcoming India-first personal money management application designed to simplify everyday expense tracking and budgeting.",
         "maxLength": 1800
       },
       {

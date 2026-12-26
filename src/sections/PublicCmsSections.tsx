@@ -2,7 +2,6 @@ import { readingMinutes } from '../components/content/articleReadingTime';
 import { useHomeCopy, useHomepage } from '../components/content/HomeCopyContext';
 import { isLayoutSection } from '../components/content/homeCopy';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
-import { Founder } from './Founder';
 import { TeamProfileCard } from '../components/content/TeamProfileCard';
 import { blogRecords, safeImage, usePublic } from '../services/publicCms';
 import type { PublicBlog, PublicTeam } from '../services/publicCms';
@@ -43,10 +42,8 @@ export function BlogCard({ post }: { post: PublicBlog }) {
 }
 
 export function TeamRoster({ members }: { members: PublicTeam[] }) {
-  const hasFounder = members.some(founderProfile);
   const ordered = [...members].sort((a, b) => Number(founderProfile(b)) - Number(founderProfile(a)));
   return <div className="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {!hasFounder && <Founder />}
     {ordered.map(member => <TeamCard key={member.id || member.slug} member={member} />)}
   </div>;
 }

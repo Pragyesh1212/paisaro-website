@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/sync-founder.mjs",
     "preview": "vite preview",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "lint": "tsc --noEmit",
     "check:launch": "node scripts/check-launch.mjs",
-    "test": "node --test tests/currency.test.ts tests/seo.test.mjs tests/richText.test.ts tests/homeCopy.test.ts tests/homePreview.test.ts tests/profileSocials.test.ts tests/homeDemo.test.ts tests/activeSection.test.ts tests/launchPolish.test.ts"
+    "test": "node --test tests/currency.test.ts tests/seo.test.mjs tests/richText.test.ts tests/homeCopy.test.ts tests/homePreview.test.ts tests/profileSocials.test.ts tests/homeDemo.test.ts tests/activeSection.test.ts tests/launchPolish.test.ts tests/founderSync.test.mjs"
   },
   "dependencies": {
     "@auth0/auth0-react": "^2.32.0",

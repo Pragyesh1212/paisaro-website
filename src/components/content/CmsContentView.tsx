@@ -44,7 +44,7 @@ export function CmsContentView({ kind, data, interactive = false, hidePageTitle 
       </div>
       <div>
         <h1>{name}</h1>
-        {(role || founder) && <p className="cms-site-role">{[role, founder && founder !== role ? founder : ''].filter(Boolean).join(' · ')}</p>}
+        {(role || founder) && <p className="cms-site-role">{[role, founder && !role?.toLowerCase().includes(founder.toLowerCase()) ? founder : ''].filter(Boolean).join(' · ')}</p>}
         {department && <p>{department}</p>}
         <p>{asText(data.shortBio)}</p>
         <RichContent value={data.biography} legacyText={asText(data.biography)} interactive={interactive}/>
