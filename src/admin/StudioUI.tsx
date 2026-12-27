@@ -1,9 +1,10 @@
-import { House, FileText, Globe2, UsersRound, Building2, BriefcaseBusiness, FolderTree, Tags, File, Image as ImageIcon, CheckCircle2, Clock3, CircleDot, Archive, CircleOff, ShieldCheck, Activity } from 'lucide-react';
+import { MessageCircle, House, FileText, Globe2, UsersRound, Building2, BriefcaseBusiness, FolderTree, Tags, File, Image as ImageIcon, CheckCircle2, Clock3, CircleDot, Archive, CircleOff, ShieldCheck, Activity } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export const studioModules: { name: string; short: string; path: string; permission: string; icon: LucideIcon; group: 'Content' | 'Growth' | 'Organisation' | 'Classification' | 'Access'; description: string }[] = [
   { name: 'Homepage', short: 'Homepage', path: 'homepage-layout', permission: 'pages', icon: House, group: 'Content', description: 'Edit the copy of your existing landing page.' },
   { name: 'Blog Posts', short: 'Articles', path: 'blog/posts', permission: 'blogs', icon: FileText, group: 'Content', description: 'Create articles and manage publishing.' },
+  { name: 'Comments', short: 'Comments', path: 'blog/comments', permission: 'blogs', icon: MessageCircle, group: 'Content', description: 'Review and moderate blog comments.' },
   { name: 'Website Pages', short: 'Pages', path: 'pages', permission: 'pages', icon: Globe2, group: 'Content', description: 'Manage your website pages and sections.' },
   { name: 'Team & Leadership', short: 'Team members', path: 'team', permission: 'team', icon: UsersRound, group: 'Content', description: 'Manage team profiles and leadership.' },
   { name: 'Early Access', short: 'Waitlist', path: 'waitlist', permission: 'waitlist', icon: UsersRound, group: 'Growth', description: 'Review early access registrations and acquisition sources.' },

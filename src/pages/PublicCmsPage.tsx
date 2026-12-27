@@ -5,6 +5,7 @@ import { Footer } from '../components/layout/Footer';
 import { BlogCard, TeamRoster } from '../sections/PublicCmsSections';
 import { HomeCopyProvider, useHomeCopy } from '../components/content/HomeCopyContext';
 import { CmsContentView } from '../components/content/CmsContentView';
+import BlogEngagement from '../components/content/BlogEngagement';
 import { blogRecords, teamRecords, usePublic, validSlug } from '../services/publicCms';
 import type { PublicTeam, PublicBlog, PublicPage } from '../services/publicCms';
 
@@ -101,7 +102,7 @@ function DetailPage({ kind, slug }: { kind: Kind; slug: string }) {
   return <Frame><div className={container}>
     <Back href={kind === 'page' ? '/' : '/' + kind}>{kind === 'page' ? 'Back to home' : kind === 'team' ? 'Back to team' : 'Back to blog'}</Back>
     {loading ? <p role="status">Loading...</p> : error || !data ? <Problem notFound={error === 404} reload={reload} /> :
-      <div className="cms-public-viewport rounded-2xl border border-[#DCE5DE] bg-[#F6F8F4]"><CmsContentView kind={kind} data={data} interactive /></div>}
+      <><div className="cms-public-viewport rounded-2xl border border-[#DCE5DE] bg-[#F6F8F4]"><CmsContentView kind={kind} data={data} interactive /></div>{kind==='blog'&&<BlogEngagement key={slug} slug={slug}/>}</>}
   </div></Frame>;
 }
 

@@ -108,6 +108,7 @@ const configurations: Record<string, {
       { key: 'coverImageId', label: 'Cover image', type: 'image' },
       { key: 'excerpt', label: 'Excerpt', type: 'textarea', max: 500 },
       { key: 'content', label: 'Blog content', type: 'textarea', required: true, max: 100000 },
+      { key: 'commentsEnabled', label: 'Allow comments', type: 'checkbox', defaultValue: true },
       featured,
       ...seo,
       { key: 'canonicalUrl', label: 'Canonical URL', type: 'url', max: 2048 },
@@ -404,7 +405,7 @@ export default function ContentManager({ path, permissions, request, onEditingCh
     (recordName(record)+' '+(record.slug || '')).toLowerCase().includes(search.toLowerCase())
   );
   const statuses = ['ALL', ...Array.from(new Set(records.map(recordStatus)))];
-  const settingsKeys = new Set(['slug','departmentId','designationId','founderStatus','categoryId','sortOrder','isFeatured','isActive','isIndexable']);
+  const settingsKeys = new Set(['slug','departmentId','designationId','founderStatus','categoryId','sortOrder','isFeatured','isActive','isIndexable','commentsEnabled']);
   const seoFields = config.fields.filter(f => f.key.startsWith('seo') || f.key === 'canonicalUrl');
   const settingsFields = config.fields.filter(f => settingsKeys.has(f.key));
   const mainFields = config.fields.filter(f => !settingsFields.includes(f) && !seoFields.includes(f));
@@ -479,7 +480,7 @@ export default function ContentManager({ path, permissions, request, onEditingCh
       <div className="cms-editor-columns">
         <section className="cms-surface cms-editor-card"><div className="cms-editor-card-title"><h3>{config.entity ? 'Content' : 'Details'}</h3><p>Fill in the details for this record.</p></div><div className="cms-form-grid">{mainFields.map(renderField)}</div></section>
         <aside className="cms-editor-aside">
-          {settingsFields.length > 0 && <section className="cms-surface cms-editor-card"><div className="cms-editor-card-title"><h3>Settings</h3><p>Organisation and visibility.</p></div><div className="cms-form-grid">{settingsFields.map(renderField)}</div></section>}
+          {settingsFields.length > 0 && <section className="cms-surface cms-editor-card"><div className="cms-editor-card-title"><h3>Settings</h3><p>Organisation and visibility.</p></div><div className="cms-form-grid">{settingsFields.map(renderField)}</div>{path==='blog/posts'&&<p className="cms-muted">Comments are shown or hidden after publishing this draft. Existing comments are retained.</p>}</section>}
           {seoFields.length > 0 && <section className="cms-surface cms-editor-card"><div className="cms-editor-card-title"><h3>Search appearance</h3><p>Optional search engine metadata.</p></div><div className="cms-form-grid">{seoFields.map(renderField)}</div></section>}
         </aside>
       </div>

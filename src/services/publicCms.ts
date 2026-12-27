@@ -10,6 +10,7 @@ export type PublicTeam = {
 };
 export type PublicBlog = {
   id: string; slug: string; title: string; excerpt?: string | null; content?: unknown;
+  likeCount?: number; commentCount?: number; commentsEnabled?: boolean;
   authorName?: string; category?: CmsCategory | null; coverImageUrl?: string | null;
   isFeatured?: boolean; publishedAt?: string; seoTitle?: string | null;
   seoDescription?: string | null; canonicalUrl?: string | null;

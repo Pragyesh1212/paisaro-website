@@ -1,7 +1,7 @@
 import { readingMinutes } from '../components/content/articleReadingTime';
 import { useHomeCopy, useHomepage } from '../components/content/HomeCopyContext';
 import { isLayoutSection } from '../components/content/homeCopy';
-import { ArrowUpRight, RefreshCw } from 'lucide-react';
+import { Heart, MessageCircle, ArrowUpRight, RefreshCw } from 'lucide-react';
 import { TeamProfileCard } from '../components/content/TeamProfileCard';
 import { blogRecords, safeImage, usePublic } from '../services/publicCms';
 import type { PublicBlog, PublicTeam } from '../services/publicCms';
@@ -36,6 +36,7 @@ export function BlogCard({ post }: { post: PublicBlog }) {
       </div>
       <h3 className="mt-3 font-display text-xl font-bold leading-snug text-[#103E30]"><a href={'/blog/' + post.slug} className="hover:underline">{post.title}</a></h3>
       {post.excerpt && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#4A5A51]">{post.excerpt}</p>}
+      {typeof post.likeCount==='number'&&<div className="mt-4 flex flex-wrap gap-4 text-sm text-[#4A5A51]"><span className="inline-flex items-center gap-1"><Heart size={16} aria-hidden="true"/>{post.likeCount} {post.likeCount===1?'like':'likes'}</span>{post.commentsEnabled!==false&&typeof post.commentCount==='number'&&<span className="inline-flex items-center gap-1"><MessageCircle size={16} aria-hidden="true"/>{post.commentCount} {post.commentCount===1?'comment':'comments'}</span>}</div>}
       <div className="mt-auto pt-5"><a className={link+' min-h-[44px] text-sm'} href={'/blog/'+post.slug} aria-label={'Read '+post.title}>Read article <ArrowUpRight size={16} aria-hidden="true"/></a></div>
     </div>
   </article>;
