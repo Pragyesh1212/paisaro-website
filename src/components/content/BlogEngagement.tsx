@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Heart, MessageCircle } from 'lucide-react';
-import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
+import { Turnstile } from '@marsidev/react-turnstile';
 
 type Comment = {id:string;name:string;body:string;createdAt:string;officialReply?:string|null};
 type State = {liked:boolean;likeCount:number;commentsEnabled:boolean;commentCount:number;comments:Comment[]};
@@ -27,82 +27,125 @@ const field='w-full rounded-lg border border-[#CAD9CF] bg-white px-3 py-3 text-[
 export default function BlogEngagement({slug}:{slug:string}){
   const [visitor]=useState(visitorId);
   const [state,setState]=useState<State|null>(null);
-  const [name,setName]=useState(''),[body,setBody]=useState(''),[token,setToken]=useState('');
-  const [showLikeVerification,setShowLikeVerification]=useState(false);
-  const [likeToken,setLikeToken]=useState('');
+  const [name,setName]=useState(''),[body,setBody]=useState('');
+  const [commentAttempt,setCommentAttempt]=useState<{id:number;name:string;body:string}|null>(null);
+  const [commentSaving,setCommentSaving]=useState(false);
+  const commentAttemptRef=useRef<number|null>(null);
+  const nextCommentAttempt=useRef(0);
+  const [likeAttempt,setLikeAttempt]=useState<number|null>(null);
+  const [likeSaving,setLikeSaving]=useState(false);
+  const likeAttemptRef=useRef<number|null>(null);
+  const nextLikeAttempt=useRef(0);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [offset,setOffset]=useState(0);
-  const turnstile=useRef<TurnstileInstance>(null);
-  const likeTurnstile=useRef<TurnstileInstance>(null);
   const active=useRef(true);
   const pending=useRef(false);
   const siteKey=String(import.meta.env.VITE_BLOG_TURNSTILE_SITE_KEY||import.meta.env.VITE_TURNSTILE_SITE_KEY||'').trim();
   const load=useCallback(async(next=0)=>{
-    if(pending.current)return;
+    if(pending.current||likeAttemptRef.current!==null)return;
     pending.current=true;setBusy(true);setError('');
     try{const result=await send<State>(slug,'state',{visitor,offset:next});if(active.current){setState(result);setOffset(next);}}
     catch{if(active.current)setError('Engagement is temporarily unavailable. Try again.');}
     finally{pending.current=false;if(active.current)setBusy(false);}
   },[slug,visitor]);
-  useEffect(()=>{active.current=true;void load();return()=>{active.current=false;};},[load]);
+  useEffect(()=>{active.current=true;void load();return()=>{active.current=false;likeAttemptRef.current=null;commentAttemptRef.current=null;};},[load]);
   useEffect(()=>{
-    if(showLikeVerification)return;
-    function refresh(){if(!pending.current&&document.visibilityState==='visible')void load(offset);}
+    function refresh(){if(!pending.current&&likeAttemptRef.current===null&&document.visibilityState==='visible')void load(offset);}
     window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
     return()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
-  },[load,offset,showLikeVerification]);
+  },[load,offset]);
+  useEffect(()=>{
+    if(likeAttempt===null)return;
+    const timer=window.setTimeout(()=>{
+      if(active.current&&likeAttemptRef.current===likeAttempt){
+        likeAttemptRef.current=null;setLikeAttempt(null);setError('Like verification timed out. Tap the heart to retry.');
+      }
+    },45000);
+    return()=>window.clearTimeout(timer);
+  },[likeAttempt]);
   function toggleLike(){
-    if(!state||pending.current)return;
+    if(!state||pending.current||likeAttemptRef.current!==null)return;
     setError('');
     if(state.liked){void like(false);return;}
     if(!siteKey){setError('Like verification is temporarily unavailable.');return;}
-    setShowLikeVerification(true);
-    setLikeToken('');
+    const attempt=++nextLikeAttempt.current;
+    likeAttemptRef.current=attempt;setLikeAttempt(attempt);
+  }
+  function failLikeVerification(attempt:number,message:string){
+    if(!active.current||likeAttemptRef.current!==attempt)return;
+    likeAttemptRef.current=null;setLikeAttempt(null);setError(message);
+  }
+  function finishLikeVerification(attempt:number,verification:string){
+    if(!active.current||likeAttemptRef.current!==attempt)return;
+    if(!verification){failLikeVerification(attempt,'Like verification failed. Tap the heart to retry.');return;}
+    likeAttemptRef.current=null;setLikeAttempt(null);
+    void like(true,verification);
   }
   async function like(liked:boolean,verification?:string){
-    if(!state||pending.current||(liked&&!verification))return;
-    pending.current=true;setBusy(true);setError('');
-    try{const result=await send<Pick<State,'liked'|'likeCount'>>(slug,'like',{visitor,liked,...(liked?{turnstileToken:verification}:{})});setState(s=>s?{...s,...result}:s);setShowLikeVerification(false);}
-    catch(e){setError(e instanceof Error?e.message:'Could not update like');}
-    finally{setLikeToken('');likeTurnstile.current?.reset();pending.current=false;setBusy(false);}
+    if(!active.current||!state||pending.current||(liked&&!verification))return;
+    pending.current=true;setBusy(true);setLikeSaving(true);setError('');
+    try{const result=await send<Pick<State,'liked'|'likeCount'>>(slug,'like',{visitor,liked,...(liked?{turnstileToken:verification}:{})});if(active.current)setState(s=>s?{...s,...result}:s);}
+    catch(e){if(active.current)setError(e instanceof Error?e.message:'Could not update like');}
+    finally{pending.current=false;if(active.current){setBusy(false);setLikeSaving(false);}}
   }
-  async function submit(e:FormEvent){
+  useEffect(()=>{
+    if(!commentAttempt)return;
+    const timer=window.setTimeout(()=>{
+      if(active.current&&commentAttemptRef.current===commentAttempt.id){
+        commentAttemptRef.current=null;setCommentAttempt(null);
+        pending.current=false;setBusy(false);setCommentSaving(false);
+        setError('Comment verification timed out. Please try posting again.');
+      }
+    },45000);
+    return()=>window.clearTimeout(timer);
+  },[commentAttempt]);
+  function submit(e:FormEvent){
     e.preventDefault();
-    if(!name.trim()||!body.trim()||!token||!state?.commentsEnabled||pending.current||showLikeVerification)return;
-    pending.current=true;setBusy(true);setError('');setNotice('');
-    try{await send(slug,'comments',{name:name.trim(),body:body.trim(),turnstileToken:token});setBody('');setNotice('Thank you! Your comment is awaiting approval.');}
-    catch(e){setError(e instanceof Error?e.message:'Could not submit comment');}
-    finally{setToken('');turnstile.current?.reset();pending.current=false;setBusy(false);}
+    if(!name.trim()||!body.trim()||!state?.commentsEnabled||pending.current||likeAttemptRef.current!==null)return;
+    if(!siteKey){setError('Comment submission is temporarily unavailable.');return;}
+    const attempt={id:++nextCommentAttempt.current,name:name.trim(),body:body.trim()};
+    pending.current=true;commentAttemptRef.current=attempt.id;
+    setBusy(true);setCommentSaving(true);setError('');setNotice('');setCommentAttempt(attempt);
+  }
+  function failCommentVerification(id:number,message:string){
+    if(!active.current||commentAttemptRef.current!==id)return;
+    commentAttemptRef.current=null;setCommentAttempt(null);
+    pending.current=false;setBusy(false);setCommentSaving(false);setError(message);
+  }
+  async function finishCommentVerification(attempt:{id:number;name:string;body:string},verification:string){
+    if(!active.current||commentAttemptRef.current!==attempt.id)return;
+    if(!verification){failCommentVerification(attempt.id,'Comment verification failed. Please try posting again.');return;}
+    commentAttemptRef.current=null;setCommentAttempt(null);
+    try{
+      await send(slug,'comments',{name:attempt.name,body:attempt.body,turnstileToken:verification});
+      if(active.current){setBody('');setNotice('Thank you! Your comment is awaiting approval.');}
+    }
+    catch(e){if(active.current)setError(e instanceof Error?e.message:'Could not submit comment');}
+    finally{pending.current=false;if(active.current){setBusy(false);setCommentSaving(false);}}
   }
   return <section aria-label="Article engagement" className="mx-auto mt-8 max-w-3xl rounded-xl border border-[#DCE5DE] bg-white p-5 sm:p-8">
     {error&&<p role="alert" className="mb-3 text-sm text-red-800">{error}</p>}
     {!state?<button type="button" className={btn} disabled={busy} onClick={()=>void load()}>{busy?'Loading engagement…':'Retry engagement'}</button>:<>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="button" aria-pressed={state.liked} disabled={busy||showLikeVerification} className={btn+' '+(state.liked?'bg-[#FCE9EB] text-[#A52236]':'bg-white')} onClick={toggleLike}><Heart size={20} fill={state.liked?'currentColor':'none'}/>{state.likeCount} {state.likeCount===1?'like':'likes'}</button>
+        <button type="button" aria-pressed={state.liked} aria-busy={likeAttempt!==null||likeSaving} disabled={busy||likeAttempt!==null} className={btn+' '+(state.liked?'bg-[#FCE9EB] text-[#A52236]':'bg-white')} onClick={toggleLike}><Heart size={20} fill={state.liked?'currentColor':'none'}/>{likeAttempt!==null||likeSaving?(state.liked?'Removing like…':'Liking…'):`${state.likeCount} ${state.likeCount===1?'like':'likes'}`}</button>
         {state.commentsEnabled&&<span className="inline-flex items-center gap-2 text-sm text-[#4A5A51]"><MessageCircle size={18}/>{state.commentCount} {state.commentCount===1?'comment':'comments'}</span>}
       </div>
-      {showLikeVerification&&<div className="mt-4 space-y-3 rounded-lg border border-[#DCE5DE] bg-[#F6F8F4] p-3">
-        <p className="text-sm font-semibold text-[#103E30]">Verify to like this article</p>
-        <Turnstile ref={likeTurnstile} siteKey={siteKey} options={{action:'blog_like',size:'flexible'}} onSuccess={v=>{setLikeToken(v);setError('');}} onExpire={()=>setLikeToken('')} onError={()=>{setLikeToken('');setError('Like verification failed. Please retry.');}}/>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={btn+' bg-white'} disabled={busy||!likeToken} onClick={()=>void like(true,likeToken)}>Confirm like</button>
-          <button type="button" className={btn} disabled={busy} onClick={()=>{setShowLikeVerification(false);setLikeToken('');setError('');}}>Cancel</button>
-        </div>
-      </div>}
+      {likeAttempt!==null&&<Turnstile key={likeAttempt} siteKey={siteKey} options={{action:'blog_like',size:'flexible',appearance:'interaction-only',execution:'render',retry:'never',refreshExpired:'never'}} onSuccess={v=>finishLikeVerification(likeAttempt,v)} onExpire={()=>failLikeVerification(likeAttempt,'Like verification expired. Tap the heart to retry.')} onTimeout={()=>failLikeVerification(likeAttempt,'Like verification timed out. Tap the heart to retry.')} onError={()=>failLikeVerification(likeAttempt,'Like verification failed. Tap the heart to retry.')}/>}
       {state.commentsEnabled&&<div className="mt-6 border-t border-[#DCE5DE] pt-6">
         <h2 className="text-xl font-semibold text-[#103E30]">Join the conversation</h2>
         <form className="mt-4 space-y-4" onSubmit={submit}>
-          <label className="block text-sm font-semibold text-[#103E30]">Your name<input className={field+' mt-1'} required maxLength={80} value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label>
-          <label className="block text-sm font-semibold text-[#103E30]">Comment<textarea className={field+' mt-1'} rows={4} required maxLength={2000} value={body} onChange={e=>setBody(e.target.value)}/></label>
-          {siteKey?<Turnstile ref={turnstile} siteKey={siteKey} options={{action:'blog_comment',size:'flexible'}} onSuccess={setToken} onExpire={()=>setToken('')} onError={()=>{setToken('');setError('Verification failed. Please retry.');}}/>:<p className="text-sm text-[#4A5A51]">Comment submission is temporarily unavailable.</p>}
-          <button type="submit" className={btn+' !bg-[#103E30] !text-white'} disabled={busy||showLikeVerification||!name.trim()||!body.trim()||!token}>Post comment</button>
+          <label className="block text-sm font-semibold text-[#103E30]">Your name<input className={field+' mt-1'} required maxLength={80} disabled={commentSaving} value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label>
+          <label className="block text-sm font-semibold text-[#103E30]">Comment<textarea className={field+' mt-1'} rows={4} required maxLength={2000} disabled={commentSaving} value={body} onChange={e=>setBody(e.target.value)}/></label>
+          {!siteKey&&<p className="text-sm text-[#4A5A51]">Comment submission is temporarily unavailable.</p>}
+          {commentAttempt&&<Turnstile key={commentAttempt.id} siteKey={siteKey} options={{action:'blog_comment',size:'flexible',appearance:'interaction-only',execution:'render',retry:'never',refreshExpired:'never'}} onSuccess={v=>void finishCommentVerification(commentAttempt,v)} onExpire={()=>failCommentVerification(commentAttempt.id,'Comment verification expired. Please try posting again.')} onTimeout={()=>failCommentVerification(commentAttempt.id,'Comment verification timed out. Please try posting again.')} onError={()=>failCommentVerification(commentAttempt.id,'Comment verification failed. Please try posting again.')}/>}
+          <button type="submit" className={btn+' !bg-[#103E30] !text-white'} aria-busy={commentSaving} disabled={busy||likeAttempt!==null||!name.trim()||!body.trim()||!siteKey}>{commentSaving?'Posting…':'Post comment'}</button>
           <p className="text-xs text-[#4A5A51]">Your name and comment will be public after moderation. Avoid sharing personal financial details.</p>
           {notice&&<p role="status" className="text-sm text-[#103E30]">{notice}</p>}
         </form>
         <div className="mt-8 space-y-5">
           {state.comments.map(c=><article key={c.id} className="border-t border-[#DCE5DE] pt-4"><div className="flex gap-3"><span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E4EEE6] font-semibold text-[#103E30]">{c.name.trim().split(/\s+/).slice(0,2).map(n=>Array.from(n)[0]).join('').toUpperCase()}</span><div className="min-w-0 flex-1"><strong className="break-words text-[#103E30]">{c.name}</strong><time className="ml-2 text-xs text-[#4A5A51]" dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString('en-IN')}</time><p className="mt-2 whitespace-pre-wrap break-words text-[#263C30]">{c.body}</p>{c.officialReply&&<div className="mt-3 rounded-lg bg-[#F6F8F4] p-3"><strong className="text-[#103E30]">Paisaro · Official reply</strong><p className="mt-1 whitespace-pre-wrap break-words">{c.officialReply}</p></div>}</div></div></article>)}
           {!state.comments.length&&<p className="text-sm text-[#4A5A51]">No approved comments yet.</p>}
-          {(offset>0||offset+state.comments.length<state.commentCount)&&<div className="flex gap-2"><button className={btn} disabled={busy||offset===0} onClick={()=>void load(Math.max(0,offset-30))}>Previous</button><button className={btn} disabled={busy||offset+state.comments.length>=state.commentCount||offset>=10000} onClick={()=>void load(offset+30)}>Next</button></div>}
+          {(offset>0||offset+state.comments.length<state.commentCount)&&<div className="flex gap-2"><button className={btn} disabled={busy||likeAttempt!==null||offset===0} onClick={()=>void load(Math.max(0,offset-30))}>Previous</button><button className={btn} disabled={busy||likeAttempt!==null||offset+state.comments.length>=state.commentCount||offset>=10000} onClick={()=>void load(offset+30)}>Next</button></div>}
         </div>
       </div>}
     </>}
