@@ -116,12 +116,15 @@ export default function BlogEngagement({slug}:{slug:string}){
     if(!active.current||commentAttemptRef.current!==attempt.id)return;
     if(!verification){failCommentVerification(attempt.id,'Comment verification failed. Please try posting again.');return;}
     commentAttemptRef.current=null;setCommentAttempt(null);
+    let published=false;
     try{
-      await send(slug,'comments',{name:attempt.name,body:attempt.body,turnstileToken:verification});
-      if(active.current){setBody('');setNotice('Thank you! Your comment is awaiting approval.');}
+      const result=await send<{status:string}>(slug,'comments',{name:attempt.name,body:attempt.body,turnstileToken:verification});
+      published=result.status==='APPROVED';
+      if(active.current){setBody('');setNotice(published?'Your comment has been posted.':'Your comment is awaiting approval.');}
     }
     catch(e){if(active.current)setError(e instanceof Error?e.message:'Could not submit comment');}
     finally{pending.current=false;if(active.current){setBusy(false);setCommentSaving(false);}}
+    if(published&&active.current)void load(0);
   }
   return <section aria-label="Article engagement" className="mx-auto mt-8 max-w-3xl rounded-xl border border-[#DCE5DE] bg-white p-5 sm:p-8">
     {error&&<p role="alert" className="mb-3 text-sm text-red-800">{error}</p>}
@@ -139,7 +142,7 @@ export default function BlogEngagement({slug}:{slug:string}){
           {!siteKey&&<p className="text-sm text-[#4A5A51]">Comment submission is temporarily unavailable.</p>}
           {commentAttempt&&<Turnstile key={commentAttempt.id} siteKey={siteKey} options={{action:'blog_comment',size:'flexible',appearance:'interaction-only',execution:'render',retry:'never',refreshExpired:'never'}} onSuccess={v=>void finishCommentVerification(commentAttempt,v)} onExpire={()=>failCommentVerification(commentAttempt.id,'Comment verification expired. Please try posting again.')} onTimeout={()=>failCommentVerification(commentAttempt.id,'Comment verification timed out. Please try posting again.')} onError={()=>failCommentVerification(commentAttempt.id,'Comment verification failed. Please try posting again.')}/>}
           <button type="submit" className={btn+' !bg-[#103E30] !text-white'} aria-busy={commentSaving} disabled={busy||likeAttempt!==null||!name.trim()||!body.trim()||!siteKey}>{commentSaving?'Posting…':'Post comment'}</button>
-          <p className="text-xs text-[#4A5A51]">Your name and comment will be public after moderation. Avoid sharing personal financial details.</p>
+          <p className="text-xs text-[#4A5A51]">Your name and comment will be public. Comments may be moderated. Avoid sharing personal financial details.</p>
           {notice&&<p role="status" className="text-sm text-[#103E30]">{notice}</p>}
         </form>
         <div className="mt-8 space-y-5">
