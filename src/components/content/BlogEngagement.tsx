@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Heart, MessageCircle } from 'lucide-react';
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -28,6 +28,8 @@ export default function BlogEngagement({slug}:{slug:string}){
   const [visitor]=useState(visitorId);
   const [state,setState]=useState<State|null>(null);
   const [name,setName]=useState(''),[body,setBody]=useState('');
+  const [composerOpen,setComposerOpen]=useState(false);
+  const composerId=useId();
   const [commentAttempt,setCommentAttempt]=useState<{id:number;name:string;body:string}|null>(null);
   const [commentSaving,setCommentSaving]=useState(false);
   const commentAttemptRef=useRef<number|null>(null);
@@ -120,7 +122,7 @@ export default function BlogEngagement({slug}:{slug:string}){
     try{
       const result=await send<{status:string}>(slug,'comments',{name:attempt.name,body:attempt.body,turnstileToken:verification});
       published=result.status==='APPROVED';
-      if(active.current){setBody('');setNotice(published?'Your comment has been posted.':'Your comment is awaiting approval.');}
+      if(active.current){setBody('');setComposerOpen(false);setNotice(published?'Your comment has been posted.':'Your comment is awaiting approval.');}
     }
     catch(e){if(active.current)setError(e instanceof Error?e.message:'Could not submit comment');}
     finally{pending.current=false;if(active.current){setBusy(false);setCommentSaving(false);}}
@@ -131,10 +133,12 @@ export default function BlogEngagement({slug}:{slug:string}){
     {!state?<button type="button" className={btn} disabled={busy} onClick={()=>void load()}>{busy?'Loading engagement…':'Retry engagement'}</button>:<>
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" aria-pressed={state.liked} aria-busy={likeAttempt!==null||likeSaving} disabled={busy||likeAttempt!==null} className={btn+' '+(state.liked?'bg-[#FCE9EB] text-[#A52236]':'bg-white')} onClick={toggleLike}><Heart size={20} fill={state.liked?'currentColor':'none'}/>{likeAttempt!==null||likeSaving?(state.liked?'Removing like…':'Liking…'):`${state.likeCount} ${state.likeCount===1?'like':'likes'}`}</button>
-        {state.commentsEnabled&&<span className="inline-flex items-center gap-2 text-sm text-[#4A5A51]"><MessageCircle size={18}/>{state.commentCount} {state.commentCount===1?'comment':'comments'}</span>}
+        {state.commentsEnabled&&<button type="button" aria-expanded={composerOpen} aria-controls={composerId} aria-label={`${state.commentCount} ${state.commentCount===1?'comment':'comments'} — ${composerOpen?'Hide comment form':'Write a comment'}`} disabled={commentSaving} className={btn+' '+(composerOpen?'bg-[#E4EEE6]':'bg-white')} onClick={()=>setComposerOpen(open=>!open)}><MessageCircle size={18}/>{state.commentCount} {state.commentCount===1?'comment':'comments'}</button>}
       </div>
       {likeAttempt!==null&&<Turnstile key={likeAttempt} siteKey={siteKey} options={{action:'blog_like',size:'flexible',appearance:'interaction-only',execution:'render',retry:'never',refreshExpired:'never'}} onSuccess={v=>finishLikeVerification(likeAttempt,v)} onExpire={()=>failLikeVerification(likeAttempt,'Like verification expired. Tap the heart to retry.')} onTimeout={()=>failLikeVerification(likeAttempt,'Like verification timed out. Tap the heart to retry.')} onError={()=>failLikeVerification(likeAttempt,'Like verification failed. Tap the heart to retry.')}/>}
       {state.commentsEnabled&&<div className="mt-6 border-t border-[#DCE5DE] pt-6">
+        <div id={composerId} hidden={!composerOpen}>
+        {composerOpen&&<>
         <h2 className="text-xl font-semibold text-[#103E30]">Join the conversation</h2>
         <form className="mt-4 space-y-4" onSubmit={submit}>
           <label className="block text-sm font-semibold text-[#103E30]">Your name<input className={field+' mt-1'} required maxLength={80} disabled={commentSaving} value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label>
@@ -143,9 +147,11 @@ export default function BlogEngagement({slug}:{slug:string}){
           {commentAttempt&&<Turnstile key={commentAttempt.id} siteKey={siteKey} options={{action:'blog_comment',size:'flexible',appearance:'interaction-only',execution:'render',retry:'never',refreshExpired:'never'}} onSuccess={v=>void finishCommentVerification(commentAttempt,v)} onExpire={()=>failCommentVerification(commentAttempt.id,'Comment verification expired. Please try posting again.')} onTimeout={()=>failCommentVerification(commentAttempt.id,'Comment verification timed out. Please try posting again.')} onError={()=>failCommentVerification(commentAttempt.id,'Comment verification failed. Please try posting again.')}/>}
           <button type="submit" className={btn+' !bg-[#103E30] !text-white'} aria-busy={commentSaving} disabled={busy||likeAttempt!==null||!name.trim()||!body.trim()||!siteKey}>{commentSaving?'Posting…':'Post comment'}</button>
           <p className="text-xs text-[#4A5A51]">Your name and comment will be public. Comments may be moderated. Avoid sharing personal financial details.</p>
-          {notice&&<p role="status" className="text-sm text-[#103E30]">{notice}</p>}
         </form>
-        <div className="mt-8 space-y-5">
+        </>}
+        </div>
+        {notice&&<p role="status" className="mb-4 text-sm text-[#103E30]">{notice}</p>}
+        <div className={composerOpen?'mt-8 space-y-5':'space-y-5'}>
           {state.comments.map(c=><article key={c.id} className="border-t border-[#DCE5DE] pt-4"><div className="flex gap-3"><span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E4EEE6] font-semibold text-[#103E30]">{c.name.trim().split(/\s+/).slice(0,2).map(n=>Array.from(n)[0]).join('').toUpperCase()}</span><div className="min-w-0 flex-1"><strong className="break-words text-[#103E30]">{c.name}</strong><time className="ml-2 text-xs text-[#4A5A51]" dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString('en-IN')}</time><p className="mt-2 whitespace-pre-wrap break-words text-[#263C30]">{c.body}</p>{c.officialReply&&<div className="mt-3 rounded-lg bg-[#F6F8F4] p-3"><strong className="text-[#103E30]">Paisaro · Official reply</strong><p className="mt-1 whitespace-pre-wrap break-words">{c.officialReply}</p></div>}</div></div></article>)}
           {!state.comments.length&&<p className="text-sm text-[#4A5A51]">No approved comments yet.</p>}
           {(offset>0||offset+state.comments.length<state.commentCount)&&<div className="flex gap-2"><button className={btn} disabled={busy||likeAttempt!==null||offset===0} onClick={()=>void load(Math.max(0,offset-30))}>Previous</button><button className={btn} disabled={busy||likeAttempt!==null||offset+state.comments.length>=state.commentCount||offset>=10000} onClick={()=>void load(offset+30)}>Next</button></div>}
