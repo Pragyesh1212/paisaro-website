@@ -40,12 +40,22 @@ test('Preview devices have real fixed viewport widths and fit without enlarging'
   assert.equal(previewScale(720,'desktop'),0.5);
   assert.equal(previewScale(1000,'mobile'),1);
   assert.equal(previewScale(0,'tablet'),0);
-  assert.equal(HOME_SECTIONS.every(s=>typeof sectionAnchors[s.id]==='string'),true);
+  assert.equal(HOME_SECTIONS.filter(s=>!s.id.startsWith('global-')).every(s=>typeof sectionAnchors[s.id]==='string'),true);
 });
-test('Preview sanitization rejects non-section records and copies content',()=>{
+test('Global CMS sections remain separate from homepage anchors',()=>{
+     const globals=HOME_SECTIONS.filter(s=>s.id.startsWith('global-'));
+     assert.equal(globals.length,9);
+     assert.ok(globals.every(s=>s.fields.length>0));
+     assert.ok(globals.every(s=>typeof sectionAnchors[s.id]==='undefined'));
+   });
+   test('Preview sanitization rejects non-section records and copies content',()=>{
   const original=record('Original');
   const result=previewSections([null,{},original]);
   assert.equal(result.length,1);
   original.content.fields.intro='Changed';
   assert.equal(resolveCopy(hero,result).intro,'Original');
 });
+
+import { groupFields, validateGlobal } from '../src/admin/globalFieldUtils.ts';
+test('Global editor groups cover every field exactly once',()=>{for(const section of HOME_SECTIONS.filter(s=>s.id.startsWith('global-'))){assert.deepEqual(groupFields(section).flatMap(g=>g.fields.map(f=>f.key)),section.fields.map(f=>f.key));validateGlobal(section,defaultCopy(section));}});
+test('Global editor rejects executable links',()=>{const section=HOME_SECTIONS.find(s=>s.id==='global-footer')!;assert.throws(()=>validateGlobal(section,{...defaultCopy(section),f0:'javascript:alert(1)'}));});

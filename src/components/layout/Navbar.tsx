@@ -1,3 +1,4 @@
+import { useGlobalCopy, safeContentLink } from '../content/GlobalCopy';
 import { useIsHomepagePreview } from '../content/HomeCopyContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -7,7 +8,7 @@ import { useScrolled } from '../../hooks/useScrolled';
 import { useActiveSection } from '../../hooks/useActiveSection';
 import { EASE_OUT_EXPO } from '../common/MotionPrimitives';
 
-const extendedNavItems = [
+const defaultNavItems = [
   { id: 'features', href: '#features', label: 'Features' },
   { id: 'how-it-works', href: '#how-it-works', label: 'How it works' },
   { id: 'safe-to-spend', href: '#safe-to-spend', label: 'Tools' },
@@ -17,6 +18,9 @@ const extendedNavItems = [
 ];
 
 export const Navbar: React.FC = () => {
+  const copy = useGlobalCopy('global-header');
+  const navCopy = useGlobalCopy('global-navigation');
+  const extendedNavItems = useMemo(() => defaultNavItems.map((item,i) => ({...item,label:navCopy([["f0","f1"],["f2","f3"],["f4","f5"],["f6","f7"],["f8","f9"],["f10","f11"]][i]?.[0] ?? ""),href:safeContentLink(navCopy([["f0","f1"],["f2","f3"],["f4","f5"],["f6","f7"],["f8","f9"],["f10","f11"]][i]?.[1] ?? ""))})), [navCopy]);
   const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
   const isPreview = useIsHomepagePreview();
   const onHome = pathname === '/' || isPreview;
@@ -27,7 +31,7 @@ export const Navbar: React.FC = () => {
   const menuButton=useRef<HTMLButtonElement>(null);
   const prefersReduced = useReducedMotion();
 
-  const sectionIds = useMemo(() => extendedNavItems.filter(item=>item.href.startsWith('#')).map(item=>item.id), []);
+  const sectionIds = useMemo(() => extendedNavItems.filter(item=>item.href.startsWith('#')).map(item=>item.id), [extendedNavItems]);
   const activeId = useActiveSection(sectionIds);
 
   useEffect(() => {
@@ -94,9 +98,7 @@ export const Navbar: React.FC = () => {
           <a
             href={siteHref("#early-access")}
             className="hidden min-[420px]:inline-flex items-center justify-center rounded-lg bg-[#103E30] px-4.5 py-2.5 text-[14px] font-semibold text-white  transition-all duration-150 hover:bg-[#17513F]  active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#103E30]"
-          >
-            Get early access
-          </a>
+          >{copy("f0")}</a>
 
           <button
             type="button"
@@ -149,9 +151,7 @@ export const Navbar: React.FC = () => {
                 href={siteHref("#early-access")}
                 onClick={handleNavClick}
                 className="flex min-h-[46px] w-full items-center justify-center rounded-lg bg-[#103E30] px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#17513F]"
-              >
-                Get early access
-              </a>
+              >{copy("f1")}</a>
             </div>
           </motion.nav>
         )}
