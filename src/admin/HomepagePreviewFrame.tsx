@@ -1,3 +1,4 @@
+import { GlobalCopyProvider } from '../components/content/GlobalCopy';
 import { useEffect, useState } from 'react';
 import { HomepageLayout } from '../App';
 import { HomeCopyPreviewProvider } from '../components/content/HomeCopyContext';
@@ -57,5 +58,5 @@ export default function HomepagePreviewFrame(){
   },[snapshot]);
   if(!embedded)return <main style={{padding:32,fontFamily:'system-ui',color:'#174c38'}}><h1>Homepage preview</h1><p>Open a preview from Content Studio. No draft is available at this address.</p><a href="/admin">Return to Content Studio</a></main>;
   if(!snapshot)return <p role="status" style={{padding:24,fontFamily:'system-ui'}}>Waiting for draft preview…</p>;
-  return <HomeCopyPreviewProvider page={snapshot.page}><HomepageLayout /></HomeCopyPreviewProvider>;
+  return <HomeCopyPreviewProvider page={snapshot.page}><GlobalCopyProvider><HomepageLayout /></GlobalCopyProvider></HomeCopyPreviewProvider>;
 }

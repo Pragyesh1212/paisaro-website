@@ -1,8 +1,9 @@
 import { MessageCircle, House, FileText, Globe2, UsersRound, Building2, BriefcaseBusiness, FolderTree, Tags, File, Image as ImageIcon, CheckCircle2, Clock3, CircleDot, Archive, CircleOff, ShieldCheck, Activity } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-export const studioModules: { name: string; short: string; path: string; permission: string; icon: LucideIcon; group: 'Content' | 'Growth' | 'Organisation' | 'Classification' | 'Access'; description: string }[] = [
+export const studioModules: { name: string; short: string; path: string; permission: string; icon: LucideIcon; group: 'Content' | 'Growth' | 'Organisation' | 'Classification' | 'Access' | 'Website Management'; description: string }[] = [
   { name: 'Homepage', short: 'Homepage', path: 'homepage-layout', permission: 'pages', icon: House, group: 'Content', description: 'Edit the copy of your existing landing page.' },
+  { name: 'Website Content', short: 'Website content', path: 'website-content', permission: 'pages', icon: Globe2, group: 'Website Management', description: 'Edit navigation, footer, legal pages and shared website copy.' },
   { name: 'Blog Posts', short: 'Articles', path: 'blog/posts', permission: 'blogs', icon: FileText, group: 'Content', description: 'Create articles and manage publishing.' },
   { name: 'Comments', short: 'Comments', path: 'blog/comments', permission: 'blogs', icon: MessageCircle, group: 'Content', description: 'Review and moderate blog comments.' },
   { name: 'Website Pages', short: 'Pages', path: 'pages', permission: 'pages', icon: Globe2, group: 'Content', description: 'Manage your website pages and sections.' },

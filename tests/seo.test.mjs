@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { GLOBAL_SECTIONS } from '../src/components/content/homeCopy.ts';
 import { FAQ_ITEMS } from '../src/data/paisaroData.ts';
 
 const origin = 'https://paisaro.co.in/';
@@ -79,8 +80,16 @@ test('Founder FAQ is present with the official internal profile link', () => {
 
 test('Brand clarification and visible company social links exist', () => {
   assert.match(read('public/about/index.html'), /distinct brand from Paisalo Digital/);
-  assert.ok(read('src/components/layout/Footer.tsx').includes('href="' + companyLinkedIn + '"'));
-  assert.ok(read('src/components/layout/Footer.tsx').includes('href="' + companyInstagram + '"'));
+  const footer=GLOBAL_SECTIONS.find(s=>s.id==='global-footer');
+  assert.ok(footer,'CMS footer configuration must exist');
+  const source=read('src/components/layout/Footer.tsx');
+  for(const url of [companyLinkedIn,companyInstagram]){
+    const field=footer.fields.find(f=>f.default===url);
+    assert.ok(field,'Official social URL must remain a CMS default');
+    assert.equal(field.kind,'url');
+    const linked=new RegExp("href\\s*=\\s*\\{[^}]*['\"]"+field.key+"['\"][^}]*\\}");
+    assert.match(source,linked,'Footer must render the configured social field');
+  }
 });
 
 test('Official brand assets have valid formats, dimensions and identical ICO copies', () => {

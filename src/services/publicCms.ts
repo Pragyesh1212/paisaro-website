@@ -52,7 +52,7 @@ export function usePublic<T>(route: string) {
   useEffect(() => {
     const controller = new AbortController();
     let current = true;
-    const timer = window.setTimeout(() => controller.abort(), 8000);
+    const timer = window.setTimeout(() => controller.abort(), 60000);
     setState({ data: null, loading: true, error: null });
     fetchPublic<T>(route, controller.signal).then(data => {
       if (current) setState({ data, loading: false, error: null });

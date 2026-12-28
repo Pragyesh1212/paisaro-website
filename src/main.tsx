@@ -1,3 +1,4 @@
+import { GlobalCopyProvider } from './components/content/GlobalCopy';
 import { CookieConsent } from './components/common/CookieConsent';
 import { createRoot } from 'react-dom/client';
 import { lazy, Suspense } from 'react';
@@ -27,8 +28,8 @@ createRoot(document.getElementById('root')!).render(
     </Suspense>
   ) : (
     <>
-      <App />
-      <CookieConsent />
+      <GlobalCopyProvider><App />
+      <CookieConsent /></GlobalCopyProvider>
     </>
   )
 );
