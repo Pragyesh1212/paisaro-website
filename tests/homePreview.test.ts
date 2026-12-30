@@ -56,6 +56,27 @@ test('Global CMS sections remain separate from homepage anchors',()=>{
   assert.equal(resolveCopy(hero,result).intro,'Original');
 });
 
-import { groupFields, validateGlobal } from '../src/admin/globalFieldUtils.ts';
+import { groupFields, validateGlobal, isEmailAddressField, normalizeGlobalField } from '../src/admin/globalFieldUtils.ts';
 test('Global editor groups cover every field exactly once',()=>{for(const section of HOME_SECTIONS.filter(s=>s.id.startsWith('global-'))){assert.deepEqual(groupFields(section).flatMap(g=>g.fields.map(f=>f.key)),section.fields.map(f=>f.key));validateGlobal(section,defaultCopy(section));}});
 test('Global editor rejects executable links',()=>{const section=HOME_SECTIONS.find(s=>s.id==='global-footer')!;assert.throws(()=>validateGlobal(section,{...defaultCopy(section),f0:'javascript:alert(1)'}));});
+test('Mailto fields use text inputs and accept plain or prefixed email destinations',()=>{
+  const sections=HOME_SECTIONS.filter(s=>s.id.startsWith('global-'));
+  const matches=sections.flatMap(section=>section.fields.filter(f=>f.kind==='url'&&/^mailto:/i.test(f.default)).map(field=>({section,field})));
+  assert.ok(matches.some(({section})=>section.id==='global-about'));
+  for(const {section,field} of matches){
+    assert.equal(isEmailAddressField(field),false);
+    const values={...defaultCopy(section),[field.key]:'hello@paisaro.co.in'};
+    assert.equal(validateGlobal(section,values)[field.key],'mailto:hello@paisaro.co.in');
+    assert.equal(values[field.key],'hello@paisaro.co.in');
+    assert.equal(normalizeGlobalField(field,' mailto:hello@paisaro.co.in '),'mailto:hello@paisaro.co.in');
+    assert.throws(()=>validateGlobal(section,{...values,[field.key]:'javascript:alert(1)'}));
+    assert.throws(()=>validateGlobal(section,{...values,[field.key]:'hello@'}));
+    assert.throws(()=>validateGlobal(section,{...values,[field.key]:'mailto:hello@paisaro.co.in?body=bad'}));
+  }
+  const plain={key:'email',label:'Email',default:'hello@paisaro.co.in',maxLength:320};
+  assert.equal(isEmailAddressField(plain),true);
+  assert.equal(normalizeGlobalField(plain,'team@paisaro.co.in'),'team@paisaro.co.in');
+  const regular={key:'url',label:'URL',default:'/about',kind:'url',maxLength:2048};
+  assert.equal(isEmailAddressField(regular),false);
+  assert.equal(normalizeGlobalField(regular,'hello@paisaro.co.in'),'hello@paisaro.co.in');
+});
