@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { restoreInitialWaitlistAnchor } from './hooks/initialWaitlistAnchor';
 import { HomeCopyProvider } from './components/content/HomeCopyContext';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/layout/Navbar';
@@ -14,6 +15,7 @@ export default function App() {
     window.location.pathname.replace(/\/+$/, '') || '/';
 
   useEffect(() => { if (pathname === '/' && window.location.hash === '#team') window.location.replace('/team'); }, [pathname]);
+  useEffect(() => restoreInitialWaitlistAnchor(), [pathname]);
 
   if (/^\/(team|blog|pages)(\/|$)/.test(pathname)) {
     return <Suspense fallback={<main className="min-h-screen grid place-items-center" role="status">Loading Paisaro…</main>}><PublicCmsPage pathname={pathname} /></Suspense>;
