@@ -65,7 +65,7 @@ export default function HomepageManager({permissions,request,onEditingChange,glo
   }
   function openPreview(){
     setError('');
-    if(globalOnly){try{validateGlobal(selected,values);setShowGlobalPreview(true);}catch(e){setError(e instanceof Error?e.message:'Invalid content');}return;}
+    if(globalOnly){try{setValues(validateGlobal(selected,values));setShowGlobalPreview(true);}catch(e){setError(e instanceof Error?e.message:'Invalid content');}return;}
     try{setPreview(createHomePreview(page?.id||'local-homepage',sections,selected,dirty?values:undefined));}
     catch(e){setError(e instanceof Error?e.message:'Unable to prepare the preview.');}
   }
@@ -93,8 +93,8 @@ export default function HomepageManager({permissions,request,onEditingChange,glo
           <p className="cms-muted">Edit the text in the existing layout. Illustrations, interactive demos and links stay in place.</p>
           {incompatible&&<p className="cms-error">This reserved section key already has incompatible content. It will not be overwritten.</p>}
           <form onSubmit={event=>{event.preventDefault();if(!page||!editable||!dirty)return;void perform(async()=>{
-            if(globalOnly)validateGlobal(selected,values);
-            const content=copyEnvelope(selected,values);
+            const validatedValues=globalOnly?validateGlobal(selected,values):values;
+            const content=copyEnvelope(selected,validatedValues);
             const base='pages/'+page.id+'/sections';
             if(existing)await request(base+'/'+existing.id,'PATCH',{content,isVisible:true});
             else await request(base,'POST',{sectionKey:layoutKey(selected.id),sectionType:LAYOUT_TYPE,title:selected.label,content,isVisible:true,sortOrder:HOME_SECTIONS.indexOf(selected)});
