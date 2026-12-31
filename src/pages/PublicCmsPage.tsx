@@ -98,7 +98,7 @@ function DetailPage({ kind, slug }: { kind: Kind; slug: string }) {
   const heading = data ? ('fullName' in data ? data.fullName : data.title) : 'Paisaro';
   const path = '/' + (kind === 'page' ? 'pages' : kind) + '/' + slug;
   const description = data ? data.seoDescription || ('shortBio' in data ? data.shortBio : 'excerpt' in data ? data.excerpt : 'description' in data ? data.description : '') || '' : '';
-  usePageMetadata((data?.seoTitle || heading) + ' | Paisaro', description, path, Boolean(data && !error && (!('isIndexable' in data) || data.isIndexable !== false)));
+  usePageMetadata((data?.seoTitle || heading) + ' | Paisaro', description, path, Boolean(data && !error && !(kind === 'page' && ['home','website-global'].includes(slug)) && (!('isIndexable' in data) || data.isIndexable !== false)));
   return <Frame><div className={container}>
     <Back href={kind === 'page' ? '/' : '/' + kind}>{kind === 'page' ? 'Back to home' : kind === 'team' ? 'Back to team' : 'Back to blog'}</Back>
     {loading ? <p role="status">Loading...</p> : error || !data ? <Problem notFound={error === 404} reload={reload} /> :
