@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import EarlyAccessManager from './EarlyAccessManager';
 import BlogComments from './BlogComments';
 import AuditLogs from './AuditLogs';
@@ -11,6 +12,7 @@ import StudioDashboard from './StudioDashboard';
 import { initials, studioModules } from './StudioUI';
 import './admin.css';
 
+const WebsiteAnalytics = lazy(() => import('./WebsiteAnalytics'));
 const api = import.meta.env.VITE_CMS_API_URL;
 function invitationFromHash(){const match=window.location.hash.match(/^#cms-invite=([A-Za-z0-9_-]{43})$/);return match?.[1]||'';}
 type Admin = { id:string; fullName:string; email:string; permissions:string[]; roles:string[] };
@@ -99,7 +101,7 @@ function Studio() {
       <header className="cms-topbar"><div className="cms-breadcrumb"><button className="cms-menu-trigger" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(true)}><Menu size={22}/></button><button onClick={()=>openModule('')}>Workspace</button><ChevronRight size={15}/><strong>{current?.name||'Overview'}</strong></div><div className="cms-topbar-right"><span className="cms-secure-label"><ShieldCheck size={16}/> Admin workspace</span><a href="/" target="_blank" rel="noopener noreferrer" className="cms-secondary cms-site-button">View website <ArrowUpRight size={15}/></a></div></header>
       <main className="cms-main" id="cms-main">
         {error&&<p className="cms-error" role="alert">{error}</p>}
-        {!selected?<StudioDashboard name={admin.fullName} modules={modules} request={load} onOpen={openModule}/>:current?<><div className="cms-page-heading"><div><h1>{current.name}</h1><p>{current.description}</p></div></div>{selected==='blog/comments'?<BlogComments request={load} permissions={admin.permissions} roles={admin.roles}/>:selected==='waitlist'?<EarlyAccessManager request={load} permissions={admin.permissions}/>:selected==='audit-logs'?<AuditLogs request={load}/>:selected==='access'?<AdminAccessManager currentAdminId={admin.id} permissions={admin.permissions} roles={admin.roles} request={load}/>:(selected==='homepage-layout'||selected==='website-content')?<HomepageManager key={selected} globalOnly={selected==='website-content'} permissions={admin.permissions||[]} request={load} onEditingChange={setDirty}/>:<ContentManager key={selected} path={selected} permissions={admin.permissions||[]} request={load} onEditingChange={setDirty}/>}</>:<p className="cms-error">You do not have access to this collection.</p>}
+        {!selected?<StudioDashboard name={admin.fullName} modules={modules} request={load} onOpen={openModule}/>:current?<><div className="cms-page-heading"><div><h1>{current.name}</h1><p>{current.description}</p></div></div>{selected==='blog/comments'?<BlogComments request={load} permissions={admin.permissions} roles={admin.roles}/>:selected==='analytics'?<Suspense fallback={<p role="status">Loading website analytics…</p>}><WebsiteAnalytics request={load}/></Suspense>:selected==='waitlist'?<EarlyAccessManager request={load} permissions={admin.permissions}/>:selected==='audit-logs'?<AuditLogs request={load}/>:selected==='access'?<AdminAccessManager currentAdminId={admin.id} permissions={admin.permissions} roles={admin.roles} request={load}/>:(selected==='homepage-layout'||selected==='website-content')?<HomepageManager key={selected} globalOnly={selected==='website-content'} permissions={admin.permissions||[]} request={load} onEditingChange={setDirty}/>:<ContentManager key={selected} path={selected} permissions={admin.permissions||[]} request={load} onEditingChange={setDirty}/>}</>:<p className="cms-error">You do not have access to this collection.</p>}
       </main>
     </div>
   </div>;

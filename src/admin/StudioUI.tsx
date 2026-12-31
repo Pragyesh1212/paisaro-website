@@ -8,6 +8,7 @@ export const studioModules: { name: string; short: string; path: string; permiss
   { name: 'Comments', short: 'Comments', path: 'blog/comments', permission: 'blogs', icon: MessageCircle, group: 'Content', description: 'Review and moderate blog comments.' },
   { name: 'Website Pages', short: 'Pages', path: 'pages', permission: 'pages', icon: Globe2, group: 'Content', description: 'Manage your website pages and sections.' },
   { name: 'Team & Leadership', short: 'Team members', path: 'team', permission: 'team', icon: UsersRound, group: 'Content', description: 'Manage team profiles and leadership.' },
+  { name: 'Website Analytics', short: 'Analytics', path: 'analytics', permission: 'waitlist', icon: Activity, group: 'Growth', description: 'Explore website traffic, audience geography and page performance.' },
   { name: 'Early Access', short: 'Waitlist', path: 'waitlist', permission: 'waitlist', icon: UsersRound, group: 'Growth', description: 'Review early access registrations and acquisition sources.' },
   { name: 'Departments', short: 'Departments', path: 'departments', permission: 'team', icon: Building2, group: 'Organisation', description: 'Organise your team by department.' },
   { name: 'Designations', short: 'Designations', path: 'designations', permission: 'team', icon: BriefcaseBusiness, group: 'Organisation', description: 'Manage roles and job titles.' },
