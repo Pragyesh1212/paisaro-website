@@ -46,10 +46,31 @@ export async function fetchPublic<T>(route: string, signal?: AbortSignal): Promi
   return res.json() as Promise<T>;
 }
 
+function readPublicBootstrap<T>(route: string): T | null {
+  if (typeof document === 'undefined') return null;
+  const el = document.getElementById('paisaro-public-bootstrap');
+  if (!el?.textContent) return null;
+  try {
+    const value = JSON.parse(el.textContent);
+    return value && value.route === route && value.data && typeof value.data === 'object'
+      ? value.data as T : null;
+  } catch { return null; }
+}
+
 export function usePublic<T>(route: string) {
-  const [state, setState] = useState<{ data: T | null; loading: boolean; error: number | null }>({ data: null, loading: true, error: null });
+  const [state, setState] = useState<{ data: T | null; loading: boolean; error: number | null }>(() => {
+    const data = readPublicBootstrap<T>(route);
+    return { data, loading: data === null, error: null };
+  });
   const [retry, setRetry] = useState(0);
   useEffect(() => {
+    if (retry === 0) {
+      const seeded = readPublicBootstrap<T>(route);
+      if (seeded !== null) {
+        setState({ data: seeded, loading: false, error: null });
+        return undefined;
+      }
+    }
     const controller = new AbortController();
     let current = true;
     const timer = window.setTimeout(() => controller.abort(), 60000);
