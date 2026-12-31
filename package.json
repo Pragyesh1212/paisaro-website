@@ -15,6 +15,7 @@
   "dependencies": {
     "@auth0/auth0-react": "^2.32.0",
     "@marsidev/react-turnstile": "^1.6.4",
+    "@svg-maps/world": "2.0.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
