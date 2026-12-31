@@ -42,12 +42,12 @@ async function fetchCms(route, fetcher) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),55000);
   try {
-    const res=await fetcher(API+route,{method:'GET',headers:{Accept:'application/json'},signal:controller.signal,redirect:'error'});
+    const res=await fetcher(API+route,{method:'GET',headers:{Accept:'application/json'},signal:controller.signal,redirect:'manual'});
     if (res.status===404) return {status:404};
-    if (!res.ok) return {status:503};
+    if (!res.ok) { console.warn('CMS upstream HTTP',route,res.status,res.headers.get('content-type')); return {status:503}; }
     const data=await res.json();
     return {status:200,data};
-  } catch { return {status:503}; }
+  } catch (error) { console.error('CMS fetch failed',route,error instanceof Error?error.name:'Unknown error',error instanceof Error&&!(error instanceof SyntaxError)?error.message.slice(0,200):''); return {status:503}; }
   finally {clearTimeout(timer);}
 }
 function meta(route, data, indexable) {
@@ -123,7 +123,7 @@ function unavailable(headOnly=false){
 function missing(headOnly=false){
   return htmlResponse('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Page not found | Paisaro</title></head><body><h1>Content not found</h1><a href="/">Back to home</a></body></html>',404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,follow'},headOnly);
 }
-export async function handleRequest(request,env,fetcher=fetch) {
+export async function handleRequest(request,env,fetcher=(input,init)=>globalThis.fetch(input,init)) {
   const url=new URL(request.url), route=routeFor(url.pathname);
   if(!route)return env.ASSETS.fetch(request);
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
