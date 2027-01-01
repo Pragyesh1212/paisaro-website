@@ -24,6 +24,44 @@ function plain(value) {
 function paragraphs(value) {
   return plain(value).split(/\n+/).filter(p=>p.trim()).map(p=>'<p class="mb-4 whitespace-pre-wrap">'+esc(p)+'</p>').join('');
 }
+// Render published rich-text blocks as semantic HTML, not flattened text.
+function inlineArticle(value) {
+  const input=text(value);
+  const pattern=/\*\*\*([^*\n]+)\*\*\*|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\]\n]+)\]\(([^)\s]+)\)/g;
+  let out='',from=0;
+  for(const m of input.matchAll(pattern)){
+    out+=esc(input.slice(from,m.index));
+    if(m[1]!==undefined)out+='<strong><em>'+esc(m[1])+'</em></strong>';
+    else if(m[2]!==undefined)out+='<strong>'+esc(m[2])+'</strong>';
+    else if(m[3]!==undefined)out+='<em>'+esc(m[3])+'</em>';
+    else { const url=secureUrl(m[5]); out+=url?'<a class="underline" href="'+esc(url)+'">'+esc(m[4])+'</a>':esc(m[0]); }
+    from=m.index+m[0].length;
+  }
+  return out+esc(input.slice(from));
+}
+function articleMarkup(value) {
+  const prefix='PAISARO_RICH_TEXT_V1\n';
+  if(typeof value!=='string'||!value.startsWith(prefix))return paragraphs(value);
+  try{
+    const blocks=JSON.parse(value.slice(prefix.length));
+    if(!Array.isArray(blocks)||blocks.length>300)return paragraphs(value);
+    return blocks.filter(b=>isRecord(b)&&typeof b.text==='string').map(b=>{
+      const html=inlineArticle(b.text);
+      if(b.kind==='heading')return '<h2 class="text-2xl font-bold mt-6 mb-3">'+html+'</h2>';
+      if(b.kind==='subheading')return '<h3 class="text-xl font-bold mt-4 mb-2">'+html+'</h3>';
+      if(b.kind==='bullets'||b.kind==='numbered'){
+        const tag=b.kind==='bullets'?'ul':'ol';
+        return '<'+tag+' class="mb-4 '+(tag==='ul'?'list-disc':'list-decimal')+' pl-6">'+b.text.split(/\n+/).filter(line=>line.trim()).map(line=>'<li>'+inlineArticle(line)+'</li>').join('')+'</'+tag+'>';
+      }
+      if(b.kind==='quote')return '<blockquote class="border-l-4 pl-4 mb-4">'+html+'</blockquote>';
+      if(b.kind==='image'){
+        const src=secureUrl(b.url);
+        return src?'<figure class="mb-4"><img class="w-full rounded-xl" loading="lazy" src="'+esc(src)+'" alt="'+esc(text(b.alt))+'">'+(html?'<figcaption>'+html+'</figcaption>':'')+'</figure>':'';
+      }
+      return '<p class="mb-4 whitespace-pre-wrap">'+html+'</p>';
+    }).join('');
+  }catch{return paragraphs(value);}
+}
 function pageLabel(kind, record) { return kind==='team' ? text(record.fullName) : text(record.title); }
 function validRecord(kind, value, slug) {
   return isRecord(value) && slugOk(value.slug) && (slug===undefined || value.slug===slug) && validName(pageLabel(kind,value));
@@ -89,7 +127,7 @@ function body(route,data,m) {
     const role=text(typeof data.designation==='string'?data.designation:data.designation?.title);
     content=(m.image!==SITE+'/og-image.jpg'?'<img class="w-40 rounded-xl" src="'+esc(m.image)+'" alt="'+esc(m.name)+'" width="160">':'')+paragraphs(role)+paragraphs(data.shortBio)+paragraphs(data.biography);
   }else if(route.kind==='blog'){
-    content=paragraphs(text(data.authorName)?'By '+data.authorName:'')+paragraphs(data.excerpt)+(m.image!==SITE+'/og-image.jpg'?'<img class="w-full rounded-xl" src="'+esc(m.image)+'" alt="">':'')+paragraphs(data.content);
+    content=paragraphs(text(data.authorName)?'By '+data.authorName:'')+paragraphs(data.excerpt)+(m.image!==SITE+'/og-image.jpg'?'<img class="w-full rounded-xl" src="'+esc(m.image)+'" alt="">':'')+articleMarkup(data.content);
   }else{
     content=paragraphs(data.description)+(Array.isArray(data.sections)?data.sections.filter(s=>isRecord(s)&&s.isVisible!==false&&s.sectionType!=='paisaro-layout'&&isRecord(s.content)).map(s=>'<section><h2 class="text-2xl font-bold">'+esc(text(s.content.heading)||text(s.title))+'</h2>'+paragraphs(s.content.description??s.content.body??s.content.text??s.content.content)+'</section>').join(''):'');
   }

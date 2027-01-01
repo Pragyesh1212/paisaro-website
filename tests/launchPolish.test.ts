@@ -30,7 +30,7 @@ test('Starter drafts contain valid unique rich-text content and SEO metadata',()
     assert.ok(blocks.some(b=>b.kind==='heading'));
     assert.ok(blocks.reduce((sum,b)=>sum+b.text.split(/\s+/).length,0)>130);
   }
-  assert.equal(slugs.size,3);
+  assert.equal(slugs.size,7);
 });
 
 test('Reading time is derived only from available full article text',()=>{

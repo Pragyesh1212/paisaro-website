@@ -63,6 +63,170 @@ export const STARTER_ARTICLES: readonly Article[] = [
       ['heading','Review at the next payday'],
       ['paragraph','Notice what was predictable, what surprised you and what you would change. Keep the categories and habits that worked. Update the budget as your situation changes. That is how a useful plan becomes part of everyday life.'],
     ]
+  },
+  {
+    "title": "How to choose an expense tracker app in India",
+    "slug": "choose-expense-tracker-app-india",
+    "categorySlug": "money-management",
+    "excerpt": "A practical checklist for choosing an expense tracker that fits cash, UPI, cards and everyday rupee spending.",
+    "seoTitle": "How to Choose an Expense Tracker App in India | Paisaro",
+    "seoDescription": "Compare expense trackers by ease of use, categories, privacy, exports and everyday Indian payment habits before choosing one.",
+    "sections": [
+      [
+        "paragraph",
+        "An expense tracker helps you record what you spend, group transactions into categories and understand where your money goes. In India, everyday spending may involve cash, UPI, cards and bank transfers. The right tool is the one you can keep using consistently, rather than the one with the most features."
+      ],
+      [
+        "heading",
+        "Five questions to ask before choosing an app"
+      ],
+      [
+        "bullets",
+        "Can I record both digital and cash expenses without unnecessary steps?\nCan I adjust categories to fit my own spending?\nCan I see how much I have spent against a planned budget?\nDoes the provider explain how it handles personal data and account deletion?\nCan I correct an entry or export my data if I need to move to another tool?"
+      ],
+      [
+        "heading",
+        "Try a realistic seven-day test"
+      ],
+      [
+        "paragraph",
+        "Use a sample week: ₹600 for groceries, ₹180 for transport, ₹120 for chai and snacks, ₹299 for a subscription and ₹250 for other purchases. The total is ₹1,449. Check whether the tool makes it easy to understand that amount and change a wrongly categorised entry. If you use actual transactions, avoid sharing passwords, UPI PINs or full account details."
+      ],
+      [
+        "heading",
+        "Where Paisaro fits"
+      ],
+      [
+        "paragraph",
+        "Paisaro is being developed as an India-first personal money management app focused on expenses, budgets and everyday spending decisions. It is currently in pre-launch development, not a published app available for download. You can explore the [Paisaro website](https://paisaro.co.in/) and decide whether its planned approach fits your needs."
+      ]
+    ]
+  },
+  {
+    "title": "How to track UPI and cash expenses together",
+    "slug": "track-upi-and-cash-expenses",
+    "categorySlug": "money-habits",
+    "excerpt": "Learn how to reconcile everyday UPI purchases, cash payments, refunds and transfers without counting the same expense twice.",
+    "seoTitle": "How to Track UPI and Cash Expenses Together | Paisaro",
+    "seoDescription": "A practical guide to recording UPI, cash and card expenses, distinguishing transfers from purchases and avoiding duplicate totals.",
+    "sections": [
+      [
+        "paragraph",
+        "Start with one record for each actual purchase, regardless of how you paid. A bank statement may show digital transactions, but cash purchases may need to be recorded manually. Keeping a consistent record can make a weekly or monthly review more useful."
+      ],
+      [
+        "heading",
+        "Separate spending from money movement"
+      ],
+      [
+        "paragraph",
+        "Suppose you withdraw ₹1,000 from your bank account and buy groceries with ₹350 in cash. The withdrawal moves money between your account and wallet; the ₹350 purchase is spending. Treating both as expenses would overstate what you spent. The same principle applies when transferring between your own accounts."
+      ],
+      [
+        "heading",
+        "A simple reconciliation example"
+      ],
+      [
+        "bullets",
+        "UPI groceries: ₹420\nCash transport: ₹80\nCard subscription: ₹199\nCash lunch: ₹150\nTransfer between own accounts: ₹500 (not a purchase)"
+      ],
+      [
+        "paragraph",
+        "The spending total is ₹849. If the ₹199 subscription is fully refunded, record the refund once and the net spending becomes ₹650. If a payment was attempted but later failed and the money returned, reconcile the final transaction status instead of counting both the attempt and the reversal as new spending."
+      ],
+      [
+        "heading",
+        "Make the habit manageable"
+      ],
+      [
+        "paragraph",
+        "Keep a short daily note of cash payments and review transaction history weekly. Use descriptions rather than sensitive identifiers. An expense tracker is not a payment service; you do not need to share your UPI PIN to organise your spending. Explore the [Paisaro blog](https://paisaro.co.in/blog) for more practical money-management ideas."
+      ]
+    ]
+  },
+  {
+    "title": "Monthly budget example for a student in India",
+    "slug": "student-monthly-budget-india",
+    "categorySlug": "budgeting",
+    "excerpt": "A worked example for a ₹10,000 monthly student allowance, with simple categories and a way to update the plan when costs change.",
+    "seoTitle": "Monthly Budget Example for Students in India | Paisaro",
+    "seoDescription": "See an illustrative ₹10,000 monthly student budget with essentials, flexible costs, a buffer and a simple weekly review.",
+    "sections": [
+      [
+        "paragraph",
+        "A student budget starts with the amount actually available for the month. Housing arrangements, family support, travel and course expenses differ widely, so a sample budget is only a starting point. Include fees and rent separately if they need to come from the same allowance."
+      ],
+      [
+        "heading",
+        "Example: ₹10,000 available after tuition and rent"
+      ],
+      [
+        "bullets",
+        "Food and groceries: ₹3,500\nTransport: ₹1,200\nPhone and internet: ₹500\nStudy materials: ₹800\nPersonal expenses and social plans: ₹2,000\nUnallocated buffer: ₹2,000"
+      ],
+      [
+        "paragraph",
+        "The six categories add up to ₹10,000. In this hypothetical example, tuition and rent are already covered. A student who pays rent from the same amount would need a different plan. If an extra ₹600 course expense arises, the buffer would fall to ₹1,400, assuming the other categories stay unchanged."
+      ],
+      [
+        "heading",
+        "Review the plan once a week"
+      ],
+      [
+        "paragraph",
+        "Write down actual spending by category and compare it with what was planned. If the costs are higher than expected, update the remaining plan before taking on new commitments. A budget can be changed as circumstances change; it is not a test of personal discipline."
+      ],
+      [
+        "heading",
+        "Use the budget to decide what is available today"
+      ],
+      [
+        "paragraph",
+        "After accounting for remaining essentials and planned commitments, compare what is left with the number of days until your next allowance. The [Paisaro safe-to-spend calculator](https://paisaro.co.in/#safe-to-spend) provides an illustrative way to do that calculation without connecting to a bank account."
+      ]
+    ]
+  },
+  {
+    "title": "How to review your monthly expenses by category",
+    "slug": "monthly-expense-review-by-category",
+    "categorySlug": "money-habits",
+    "excerpt": "A practical monthly review template for spotting patterns in everyday spending and preparing the next month’s budget.",
+    "seoTitle": "How to Review Monthly Expenses by Category | Paisaro",
+    "seoDescription": "Learn to review a month of expenses by category, separate recurring costs from one-off purchases and plan using a worked example.",
+    "sections": [
+      [
+        "paragraph",
+        "A monthly expense review is a way to understand where your money went, not a scorecard. Instead of looking only at the final bank balance, group spending into meaningful categories and compare the results with your own plans. Use the same period for each category."
+      ],
+      [
+        "heading",
+        "Example spending review"
+      ],
+      [
+        "bullets",
+        "Rent and utilities: ₹11,000\nGroceries and meals: ₹5,200\nTransport: ₹2,100\nSubscriptions: ₹600\nPersonal purchases: ₹2,400\nOne-off household repair: ₹1,700"
+      ],
+      [
+        "paragraph",
+        "The total is ₹23,000. The repair is a one-time expense in this example, while rent and some subscriptions are recurring. Keeping them distinct helps explain why a month may be unusual. A large category is not automatically a problem: its importance depends on the circumstances and obligations behind it."
+      ],
+      [
+        "heading",
+        "Three questions for the end of each month"
+      ],
+      [
+        "bullets",
+        "Which costs are likely to repeat next month?\nWhich expenses were unexpected, and what can I plan for next time?\nAre there flexible purchases I would choose differently now?"
+      ],
+      [
+        "heading",
+        "Turn the review into a next-month plan"
+      ],
+      [
+        "paragraph",
+        "Carry forward the recurring essentials and allow room for variable expenses. Avoid counting transfers between your own accounts as purchases. If expenses exceed income, note the shortfall rather than inventing savings. The [Paisaro blog](https://paisaro.co.in/blog) includes more guidance on making everyday money management easier."
+      ]
+    ]
   }
 ];
 export function starterArticleValues(article:Article){
