@@ -1,3 +1,4 @@
+import { cachedCms, cacheableRoute } from './public-cms-cache.mjs';
 // Public SEO route handler. Never requests authenticated or draft CMS endpoints.
 const SITE = 'https://paisaro.co.in';
 const API = 'https://paisaro-cms-backend.onrender.com/api/v1/public/';
@@ -76,16 +77,16 @@ function routeFor(pathname) {
   if (slug && !slugOk(slug) || kind==='page'&&!slug) return {invalid:true};
   return {kind,slug,path:p,api:(kind==='blog'?'blogs':kind==='page'?'pages':'team')+(slug?'/'+slug:'')};
 }
-async function fetchCms(route, fetcher) {
+async function fetchCms(route, fetcher, timeout=55000) {
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),55000);
+  const timer=setTimeout(()=>controller.abort(),timeout);
   try {
     const res=await fetcher(API+route,{method:'GET',headers:{Accept:'application/json'},signal:controller.signal,redirect:'manual'});
-    if (res.status===404) return {status:404};
-    if (!res.ok) { console.warn('CMS upstream HTTP',route,res.status,res.headers.get('content-type')); return {status:503}; }
+    if (res.status===404||res.status===410) return {status:404};
+    if (!res.ok) { console.warn('CMS upstream HTTP',route,res.status,res.headers.get('content-type')); return {status:503,temporary:res.status===429||res.status>=500}; }
     const data=await res.json();
     return {status:200,data};
-  } catch (error) { console.error('CMS fetch failed',route,error instanceof Error?error.name:'Unknown error',error instanceof Error&&!(error instanceof SyntaxError)?error.message.slice(0,200):''); return {status:503}; }
+  } catch (error) { console.error('CMS fetch failed',route,error instanceof Error?error.name:'Unknown error',error instanceof Error&&!(error instanceof SyntaxError)?error.message.slice(0,200):''); return {status:503,temporary:true}; }
   finally {clearTimeout(timer);}
 }
 function meta(route, data, indexable) {
@@ -161,8 +162,23 @@ function unavailable(headOnly=false){
 function missing(headOnly=false){
   return htmlResponse('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Page not found | Paisaro</title></head><body><h1>Content not found</h1><a href="/">Back to home</a></body></html>',404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,follow'},headOnly);
 }
-export async function handleRequest(request,env,fetcher=(input,init)=>globalThis.fetch(input,init)) {
+export async function handleRequest(request,env,fetcher=(input,init)=>globalThis.fetch(input,init),edgeCache=null) {
   const url=new URL(request.url), route=routeFor(url.pathname);
+  const cache=url.origin===SITE?edgeCache:null;
+  const load=api=>cachedCms(api,(path,timeout)=>fetchCms(path,fetcher,timeout),cache);
+  // Same-origin read-only transport for React navigation and retries.
+  if(url.pathname.startsWith('/__paisaro/public/')){
+    const api=url.pathname.slice('/__paisaro/public/'.length);
+    const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,follow','X-Content-Type-Options':'nosniff'};
+    const reply=(status,data,extra={})=>new Response(request.method==='HEAD'?null:JSON.stringify(data),{status,headers:{...headers,...extra}});
+    if(!['GET','HEAD'].includes(request.method))return reply(405,{message:'Method not allowed'},{Allow:'GET, HEAD'});
+    if(url.origin!==SITE||url.search||!cacheableRoute(api))return reply(404,{message:'Not found'});
+    const result=await load(api);
+    const diagnostic={'X-Paisaro-CMS-Cache':result.cacheState||'MISS'};
+    if(result.status===200)return reply(200,result.data,diagnostic);
+    return reply(result.status,{message:result.status===404?'Not found':'Temporarily unavailable'},
+      {...diagnostic,...(result.status===503?{'Retry-After':'60'}:{})});
+  }
   if(!route)return env.ASSETS.fetch(request);
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
   const headOnly=request.method==='HEAD';
@@ -175,16 +191,16 @@ export async function handleRequest(request,env,fetcher=(input,init)=>globalThis
     return htmlResponse(asset.body,asset.status,headers,headOnly);
   }
   if(route.sitemap){
-    const [team,blog]=await Promise.all([fetchCms('team',fetcher),fetchCms('blogs',fetcher)]);
+    const [team,blog]=await Promise.all([load('team'),load('blogs')]);
     if(team.status!==200||blog.status!==200||!Array.isArray(team.data)||!Array.isArray(blog.data))return unavailable(headOnly);
     const paths=new Set(['/','/privacy','/terms','/about/','/founder/','/team','/blog']);
     for(const [kind,list] of [['team',team.data],['blog',blog.data]])for(const row of list){
       if(visible(row)&&validRecord(kind,row))paths.add('/'+kind+'/'+row.slug);
     }
     const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...paths].map(p=>'<url><loc>'+esc(SITE+p)+'</loc></url>').join('\n')+'\n</urlset>';
-    return new Response(headOnly?null:xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store'}});
+    return new Response(headOnly?null:xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'no-store','X-Paisaro-CMS-Cache':[team.cacheState,blog.cacheState].includes('STALE')?'STALE':[team.cacheState,blog.cacheState].every(x=>x==='HIT')?'HIT':'LIVE'}});
   }
-  const result=await fetchCms(route.api,fetcher);
+  const result=await load(route.api);
   if(result.status===404)return missing(headOnly);
   if(result.status!==200)return unavailable(headOnly);
   const data=result.data;
@@ -198,8 +214,9 @@ export async function handleRequest(request,env,fetcher=(input,init)=>globalThis
     const headers=new Headers(asset.headers);
     for(const name of ['content-length','content-encoding','etag','last-modified','vary','x-robots-tag'])headers.delete(name);
     headers.set('Content-Type','text/html; charset=utf-8');headers.set('Cache-Control','no-store');
+    if(result.cacheState)headers.set('X-Paisaro-CMS-Cache',result.cacheState);
     if(!indexable)headers.set('X-Robots-Tag','noindex,follow');
     return htmlResponse(html,200,headers,headOnly);
   }catch{return unavailable(headOnly);}
 }
-export default {fetch(request,env){return handleRequest(request,env);}};
+export default {fetch(request,env){return handleRequest(request,env,(input,init)=>globalThis.fetch(input,init),globalThis.caches?.default??null);}};

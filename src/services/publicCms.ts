@@ -34,6 +34,17 @@ export class PublicCmsError extends Error {
 }
 
 export async function fetchPublic<T>(route: string, signal?: AbortSignal): Promise<T> {
+  // The production Worker shares its published-content cache with SSR and the sitemap.
+  // Local development and other CMS endpoints retain the existing API configuration.
+  if (!import.meta.env.DEV && window.location.origin === 'https://paisaro.co.in' &&
+      /^(team|blogs)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(route) &&
+      (route.split('/')[1]?.length ?? 0) <= 250) {
+    const res = await fetch('/__paisaro/public/' + route, {
+      signal: signal ?? null, credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) throw new PublicCmsError(res.status, 'CMS request failed');
+    return res.json() as Promise<T>;
+  }
   const configured = String(import.meta.env.VITE_CMS_API_URL ?? '').trim().replace(/\/+$/, '');
   const base = configured || (import.meta.env.DEV ? 'http://127.0.0.1:3100/api/v1' : '');
   if (!base) throw new PublicCmsError(503, 'CMS not configured');
@@ -93,4 +104,3 @@ export function blogRecords(data: unknown): PublicBlog[] {
   return Array.isArray(data) ? data.filter((x): x is PublicBlog => x && validSlug(x.slug) && typeof x.title === 'string')
     .sort((a,b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)) : [];
 }
-

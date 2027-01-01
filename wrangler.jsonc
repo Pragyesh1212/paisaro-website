@@ -15,7 +15,8 @@
       "/pages/*",
       "/admin",
       "/admin/*",
-      "/sitemap.xml"
+      "/sitemap.xml",
+      "/__paisaro/public/*"
     ]
   },
   "observability": {
