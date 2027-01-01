@@ -27,6 +27,7 @@ export function recordName(record: StudioRecord): string {
   return String(record.fullName || record.title || record.name || 'Untitled');
 }
 export function recordStatus(record: StudioRecord): string {
+  if (record.status === 'APPROVED' && record.scheduledAt) return 'SCHEDULED';
   return String(record.status || (record.isActive === false ? 'INACTIVE' : 'ACTIVE'));
 }
 export function formatDate(value: unknown) {
