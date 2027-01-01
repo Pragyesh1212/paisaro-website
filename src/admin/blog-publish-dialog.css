@@ -1,0 +1,22 @@
+.cms-publish-dialog{width:min(540px,calc(100% - 28px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #dce5df;border-radius:14px;background:#fff;color:#16392e;padding:24px;box-shadow:0 24px 80px #092f2740;font:inherit;margin:auto}
+.cms-publish-dialog::backdrop{background:#092f2766}
+.cms-publish-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid #e5ece6;padding-bottom:17px;margin-bottom:18px}
+.cms-publish-header h2{font-size:21px;font-weight:700;margin:0 0 5px;line-height:1.3}
+.cms-publish-header p{margin:0;color:#61776e;font-size:14px;overflow-wrap:anywhere}
+.cms-publish-options{border:0;padding:0;margin:0;display:grid;gap:12px;min-width:0}
+.cms-publish-options legend{font-size:13px;font-weight:600;margin-bottom:10px}
+.cms-publish-option{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:9px;border:1px solid #dce5df;cursor:pointer}
+.cms-publish-option.selected{border-color:#37765e;background:#f1f7f3}
+.cms-publish-option input{width:16px;height:16px;accent-color:#103e30;flex:none;margin-top:3px}
+.cms-publish-option svg{flex:none;margin-top:2px;color:#27644f}
+.cms-publish-option span{display:grid;gap:4px}
+.cms-publish-option strong{font-size:14px}
+.cms-publish-option small,.cms-publish-time small{font-size:12px;line-height:1.5;color:#61776e}
+.cms-publish-time{display:grid;gap:8px;padding:14px;background:#f5f7f4;border-radius:9px}
+.cms-publish-time label{font-size:13px;font-weight:600}
+.cms-publish-time input{width:100%;min-width:0;padding:10px;background:#fff;border:1px solid #cbd8ce;border-radius:7px;font:inherit;color:inherit}
+.cms-publish-notice{font-size:13px;line-height:1.5;background:#eef6f1;padding:10px 12px;border-radius:8px;margin:10px 0 14px}
+.cms-publish-error{font-size:13px;color:#a32e2e;background:#fff3f3;border-radius:8px;padding:10px}
+.cms-publish-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;border-top:1px solid #e5ece6;padding-top:16px;margin-top:20px}
+.cms-publish-actions .cms-cancel-schedule{margin-right:auto;color:#a32e2e}
+@media(max-width:480px){.cms-publish-dialog{padding:18px}.cms-publish-actions button{flex:1}.cms-publish-actions .cms-cancel-schedule{flex-basis:100%}}

@@ -10,6 +10,8 @@ import InlineImage from './InlineImage';
 import type { ImageAsset } from './InlineImage';
 import DraftPreview from './DraftPreview';
 import type { PreviewData } from './DraftPreview';
+import BlogPublishDialog from './BlogPublishDialog';
+import { formatScheduleIST } from './blogSchedule';
 
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -180,6 +182,7 @@ export default function ContentManager({ path, permissions, request, onEditingCh
   const [formImage, setFormImage] = useState<ImageAsset | null>(null);
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState<PreviewData | null>(null);
+  const [publishRecord, setPublishRecord] = useState<RecordData | null>(null);
 
   useEffect(() => { onEditingChange(showForm); return () => onEditingChange(false); }, [showForm, onEditingChange]);
   useEffect(() => { if (!menu) return; const close = () => setMenu(null); const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); }; document.addEventListener('click', close); document.addEventListener('keydown', escape); return () => { document.removeEventListener('click', close); document.removeEventListener('keydown', escape); }; }, [menu]);
@@ -259,6 +262,8 @@ export default function ContentManager({ path, permissions, request, onEditingCh
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (uploading || busy) return;
+    if (path === 'blog/posts' && editing && records.find(r => r.id === editing)?.scheduledAt &&
+        !window.confirm('Saving edits cancels the scheduled publication and returns the article to draft. Continue?')) return;
     if (path === 'blog/posts') {
       const content = typeof form.content === 'string' ? form.content : '';
       const blocks = decodeRich(content);
@@ -347,6 +352,23 @@ export default function ContentManager({ path, permissions, request, onEditingCh
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Preview failed.');
+    } finally { setBusy(false); }
+  }
+
+  async function submitBlogPublishing(record: RecordData, action: 'publish' | 'schedule' | 'cancel-schedule', scheduledAt?: string) {
+    setBusy(true);
+    setError('');
+    setSuccess('');
+    try {
+      const result = await request(`publishing/${record.id}/${action}`, 'POST', {
+        entityType: 'BLOG_POST',
+        ...(action === 'schedule' ? { scheduledAt } : {}),
+      });
+      setPublishRecord(null);
+      setStatusFilter('ALL');
+      setSuccess(action === 'schedule' ? 'Publication scheduled for ' + formatScheduleIST(result.scheduledAt || scheduledAt) :
+        action === 'cancel-schedule' ? 'Schedule cancelled. The approved draft is retained.' : 'Blog published successfully.');
+      try { await refresh(); } catch { setError('Action completed, but the list could not refresh. Reopen Blog Posts.'); }
     } finally { setBusy(false); }
   }
 
@@ -516,17 +538,18 @@ export default function ContentManager({ path, permissions, request, onEditingCh
         <div className="cms-table-head" role="row"><span role="columnheader">Name</span><span role="columnheader">Status</span><span role="columnheader">Last updated</span><span role="columnheader">Actions</span></div>
         {filtered.map(record => {
           const editable=can(config.permission+'.update') && record.status!=='ARCHIVED';
+          const scheduled=path==='blog/posts' && record.status==='APPROVED' && !!record.scheduledAt;
           const workflow=config.entity && record.status==='DRAFT'&&can('content.review')?{action:'review',label:'Submit for review',Icon:Send}:config.entity&&record.status==='IN_REVIEW'&&can('content.approve')?{action:'approve',label:'Approve',Icon:Check}:config.entity&&record.status==='APPROVED'&&can('content.publish')?{action:'publish',label:'Publish',Icon:Globe2}:null;
           const unpublish=config.entity&&(record.publishedAt||record.status==='PUBLISHED')&&can('content.unpublish');
           return <div className="cms-table-row" role="row" key={record.id}>
             <div className="cms-table-name" role="cell"><RecordAvatar record={record} type={path}/><div><strong>{recordName(record)}</strong>{record.slug&&<small>/{record.slug}</small>}</div></div>
-            <div role="cell" className="cms-table-status"><StatusPill status={recordStatus(record)}/>{record.publishedAt&&record.status!=='PUBLISHED'&&<small>Live version exists</small>}</div>
+            <div role="cell" className="cms-table-status"><StatusPill status={recordStatus(record)}/>{scheduled&&<small>{formatScheduleIST(record.scheduledAt)}</small>}{record.publishedAt&&record.status!=='PUBLISHED'&&<small>Live version exists</small>}</div>
             <div className="cms-table-date" role="cell">{formatDate(record.updatedAt||record.createdAt)}</div>
             <div className="cms-row-actions" role="cell">
               {editable && <button className="cms-icon-button" title="Edit" aria-label={'Edit '+recordName(record)} disabled={busy} onClick={()=>openForm(record)}><Pencil size={17}/></button>}
               {path==='pages'&&<button className="cms-icon-button" title="Manage sections" aria-label={'Manage sections for '+recordName(record)} disabled={busy} onClick={()=>setSectionPage(record)}><Layers size={17}/></button>}
               {config.entity&&<button className="cms-icon-button" title="Preview" aria-label={'Preview '+recordName(record)} disabled={busy} onClick={()=>openPreview(record)}><Eye size={18}/></button>}
-              {workflow && <button className={workflow.action==='publish'?'cms-primary cms-small-button':'cms-secondary cms-small-button'} disabled={busy} onClick={()=>publishAction(record,workflow.action)}><workflow.Icon size={14}/>{workflow.label}</button>}
+              {workflow && <button className={workflow.action==='publish'?'cms-primary cms-small-button':'cms-secondary cms-small-button'} disabled={busy} onClick={()=>path==='blog/posts'&&workflow.action==='publish'?setPublishRecord(record):publishAction(record,workflow.action)}><workflow.Icon size={14}/>{scheduled&&workflow.action==='publish'?'Manage schedule':workflow.label}</button>}
               {config.entity && <div className="cms-row-menu"><button className="cms-icon-button" title="More actions" aria-label={'More actions for '+recordName(record)} aria-expanded={menu===record.id} disabled={busy} onClick={e=>{e.stopPropagation();setMenu(menu===record.id?null:record.id);}}><MoreHorizontal size={20}/></button>
                 {menu===record.id&&<div className="cms-action-menu" onClick={e=>e.stopPropagation()}>
                   {path==='pages'&&<button onClick={()=>{setMenu(null);setSectionPage(record);}}><Layers size={16}/> Manage sections</button>}
@@ -541,5 +564,9 @@ export default function ContentManager({ path, permissions, request, onEditingCh
       <div className="cms-list-footer">Showing {filtered.length} of {records.length} records</div>
     </section>
     {preview && <DraftPreview preview={preview} onClose={() => setPreview(null)} />}
+    {publishRecord && <BlogPublishDialog key={publishRecord.id} title={recordName(publishRecord)}
+      scheduledAt={publishRecord.scheduledAt} hasLiveVersion={!!publishRecord.publishedAt}
+      canSchedule={can('content.publish')&&can('content.schedule')} busy={busy}
+      onClose={()=>setPublishRecord(null)} onSubmit={(action,when)=>submitBlogPublishing(publishRecord,action,when)} />}
   </div>;
 }
