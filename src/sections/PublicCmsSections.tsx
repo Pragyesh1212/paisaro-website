@@ -26,7 +26,7 @@ export function BlogCard({ post }: { post: PublicBlog }) {
   const image = safeImage(post.coverImageUrl);
   const date = post.publishedAt ? new Date(post.publishedAt) : null;
   const minutes = readingMinutes(post.content);
-  return <article className={card}>
+  return <article className={image ? card : card.replace('h-full', 'h-fit self-start')}>
     {image && <img src={image} alt="" loading="lazy" decoding="async" width={640} height={360} className="aspect-video w-full object-cover" />}
     <div className={'flex flex-1 flex-col p-6'+(!image?' border-t-4 border-[#347656]':'')}>
       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-[#367055]">
